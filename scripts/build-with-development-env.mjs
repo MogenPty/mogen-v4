@@ -15,7 +15,7 @@ if (process.env.MOGEN_DATABASE_ENV !== "development") {
 
 const result = spawnSync(
   process.execPath,
-  [resolve(process.cwd(), "node_modules/next/dist/bin/next"), "build"],
+  [resolve(process.cwd(), "node_modules/next/dist/bin/next"), "build", "--webpack"],
   {
     cwd: process.cwd(),
     env: { ...process.env, NODE_ENV: "production" },
