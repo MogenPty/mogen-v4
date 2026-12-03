@@ -47,7 +47,23 @@ export const siteConfig = {
   telephoneDisplay: "+27 (0)71 863 1884",
   alternativeTelephone: "+27765207876",
   alternativeTelephoneDisplay: "+27 76 520 7876",
-  whatsappNumber: "+27718631884",
+  whatsappNumber: "+27 (0)71 863 1884",
+  socialMedia: [
+    { name: "whatsapp", baseUrl: "https://wa.me/", handle: "27718631884" },
+    { name: "facebook", baseUrl: "https://facebook.com/", handle: "MogenPty" },
+    {
+      name: "linkedin",
+      baseUrl: "https://www.linkedin.com/company/",
+      handle: "MogenPty",
+    },
+    { name: "twitter", baseUrl: "https://x.com/", handle: "MogenPty" },
+    { name: "tiktok", baseUrl: "https://tiktok.com/", handle: "@MogenPty" },
+    {
+      name: "instagram",
+      baseUrl: "https://instagram.com/",
+      handle: "MogenPty",
+    },
+  ],
   priceRange: "R99 - R32000",
   // Address — only city/region/country verified, no street invented
   address: {

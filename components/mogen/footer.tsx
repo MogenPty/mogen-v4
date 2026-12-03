@@ -1,5 +1,11 @@
 "use client";
 
+import { FacebookLogoIcon } from "@phosphor-icons/react/dist/csr/FacebookLogo";
+import { InstagramLogoIcon } from "@phosphor-icons/react/dist/csr/InstagramLogo";
+import { LinkedinLogoIcon } from "@phosphor-icons/react/dist/csr/LinkedinLogo";
+import { TiktokLogoIcon } from "@phosphor-icons/react/dist/csr/TiktokLogo";
+import { WhatsappLogoIcon } from "@phosphor-icons/react/dist/csr/WhatsappLogo";
+import { XLogoIcon } from "@phosphor-icons/react/dist/csr/XLogo";
 import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
 import type { Promotion } from "@/data/promotions";
@@ -94,9 +100,20 @@ const DIRECTORY_LISTINGS_COL: Column = {
 };
 
 const FOOTER_LINK_COLUMNS = [
-  ...COLS.map((column) => column.title === "Company" ? [column, ECOSYSTEM_COL] : [column]),
+  ...COLS.map((column) =>
+    column.title === "Company" ? [column, ECOSYSTEM_COL] : [column],
+  ),
   [LOCATIONS_COL, DIRECTORY_LISTINGS_COL],
 ];
+
+const SOCIAL_LINKS = {
+  whatsapp: { label: "WhatsApp", Icon: WhatsappLogoIcon },
+  facebook: { label: "Facebook", Icon: FacebookLogoIcon },
+  linkedin: { label: "LinkedIn", Icon: LinkedinLogoIcon },
+  twitter: { label: "X", Icon: XLogoIcon },
+  tiktok: { label: "TikTok", Icon: TiktokLogoIcon },
+  instagram: { label: "Instagram", Icon: InstagramLogoIcon },
+};
 
 export default function Footer({
   serviceSlug,
@@ -217,6 +234,37 @@ export default function Footer({
                 >
                   {siteConfig.telephoneDisplay}
                 </a>
+              </li>
+              <li className="flex items-center gap-2">
+                <WhatsappLogoIcon
+                  className="h-4 w-4 text-catalyst"
+                  aria-hidden="true"
+                />
+                <a
+                  href={`https://wa.me/${siteConfig.whatsappNumber.replace(/^\+/, "").replace("(0)", "").replaceAll(" ", "")}`}
+                  className="hover:text-catalyst"
+                >
+                  {siteConfig.whatsappNumber}
+                </a>
+              </li>
+              <li>
+                <ul aria-label="Social media" className="flex flex-wrap gap-2">
+                  {siteConfig.socialMedia.map(({ name, baseUrl, handle }) => {
+                    const { label, Icon } = SOCIAL_LINKS[name];
+
+                    return (
+                      <li key={name}>
+                        <a
+                          href={`${baseUrl}${handle}`}
+                          aria-label={label}
+                          className="flex size-8 items-center text-catalyst hover:text-foreground"
+                        >
+                          <Icon className="size-5" aria-hidden="true" />
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
               </li>
               <li className="flex items-center gap-2">
                 <MapPin className="h-4 w-4 text-catalyst" aria-hidden="true" />
