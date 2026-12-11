@@ -68,8 +68,13 @@ export default function WebCatalogueFinder({
   const mode = answers.runMode === "unsure" ? "managed_monthly" : answers.runMode;
   const selectedOption = options.find(p => p.billingMode === mode) ?? options[0];
   const priceDescription = selectedOption
-    ? `${zar(selectedOption.amountCents)}${selectedOption.billingMode === "managed_monthly" ? "/month" :
-        selectedOption.billingMode === "managed_annual" ? "/year" : " once-off"}${selectedOption.setupFeeCents ? ` + ${zar(selectedOption.setupFeeCents)} setup` : ""}`
+    ? selectedOption.billingMode === "managed_monthly"
+      ? `${zar(selectedOption.amountCents)}/month for 12 months (${zar(selectedOption.amountCents * 12)} total)`
+      : selectedOption.billingMode === "managed_annual"
+        ? `${zar(selectedOption.amountCents)} paid upfront for 12 months`
+        : selectedOption.billingMode === "self_hosted"
+          ? `${zar(selectedOption.amountCents)} once-off (50% upfront, 50% on delivery)`
+          : `${zar(selectedOption.amountCents)} once-off`
     : undefined;
   const setField = <K extends keyof AssessmentAnswers>(field: K, value: AssessmentAnswers[K]) =>
     setAnswers(old => ({ ...old, [field]: value }));

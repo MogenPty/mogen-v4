@@ -120,7 +120,7 @@ export default async function Home({ searchParams }: Readonly<HomeProps>) {
           featuredPromotion={promotion}
         />
         <HomepagePromotion
-          promotion={promotion}
+          promotion={promotion ?? null}
           packages={webPackageData.map(({ id, name }) => ({ id, name }))}
           prices={webPrices}
           attribution={attribution}

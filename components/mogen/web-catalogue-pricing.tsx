@@ -31,6 +31,9 @@ export default function WebCataloguePricing({ packages, prices = [], promotions 
         Six website packages, from a first professional presence to a tailored business platform.
         Every package is available across South Africa. Published payment options are shown where approved; otherwise request a tailored quotation.
       </p>
+      <p className="mb-8 max-w-4xl border-l-2 border-catalyst pl-4 text-sm leading-relaxed text-ink/70">
+        Managed Monthly and Managed Annual cover the same 12-month term: pay monthly or pay all 12 months upfront at the same total. Self-Hosted costs the same as 12 monthly payments, split 50% before work begins and 50% on delivery. A domain allowance up to R150 per year is included; any amount above it is quoted separately. Using a free or customer-supplied domain does not reduce the price. Rates for continued support, maintenance, web hosting and email after month 12 will be agreed separately.
+      </p>
       {websites.length ? (
         <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
           {websites.map((item) => {
