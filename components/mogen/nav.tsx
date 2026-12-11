@@ -33,6 +33,8 @@ const NAV = [
 // const isInternal = (href) => href.startsWith("/") && !href.includes("#");
 
 interface NavProps {
+  /** Keep the header legible while it sits over the homepage hero image. */
+  overHeroImage?: boolean;
   /**
    * Page service context (service pages pass their slug — always wins).
    * Omitted on the homepage and generic pages.
@@ -58,6 +60,7 @@ export default function Nav({
   defaultServiceSlug,
   attribution,
   featuredPromotion,
+  overHeroImage = false,
 }: Readonly<NavProps> = {}) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -110,8 +113,8 @@ export default function Nav({
     <header
       className={cn(
         "fixed inset-x-0 top-0 z-50 transition-all duration-300",
-        scrolled
-          ? "bg-bone/85 backdrop-blur-md border-b border-ink/10"
+        scrolled || overHeroImage
+          ? "bg-bone/50 backdrop-blur-xl"
           : "bg-transparent",
       )}
     >
@@ -136,7 +139,7 @@ export default function Nav({
               <div key={n.label} className="relative group">
                 <a
                   href={anchorHref(n.href)}
-                  className="small-caps flex items-center gap-1 text-ink/70 transition-colors hover:text-catalyst"
+                  className="small-caps flex items-center gap-1 text-ink/85 transition-colors hover:text-catalyst"
                 >
                   {n.label}
                   <ChevronDown className="h-3 w-3" aria-hidden="true" />
@@ -159,7 +162,7 @@ export default function Nav({
               <Link
                 key={n.href}
                 href={anchorHref(n.href)}
-                className="small-caps text-ink/70 transition-colors hover:text-catalyst"
+                className="small-caps text-ink/85 transition-colors hover:text-catalyst"
               >
                 {n.label}
               </Link>

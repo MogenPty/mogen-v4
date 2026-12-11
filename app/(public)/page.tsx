@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { loadActivePromotions, loadFeaturedPromotion } from "@/lib/catalogue/promotions-server";
+import { getPosts, getRegularPosts, toArticleSummary } from "@/data/blog";
+import { loadFeaturedPromotion } from "@/lib/catalogue/promotions-server";
 import { loadPublishedWebCatalogue, loadPublicWebPriceOptions } from "@/lib/catalogue/server";
 import { parseEnquiryAttribution } from "@/lib/enquiry/enquiry";
 import { pageMetadata } from "@/lib/seo";
@@ -12,8 +13,10 @@ import Nav from "@/components/mogen/nav";
 import JsonLd from "@/components/mogen/json-ld";
 import ConversionBar from "@/components/mogen/conversation-bar";
 import HomepageOffers from "@/components/mogen/homepage-offers";
+import HomepagePromotion from "@/components/mogen/homepage-promotion";
 import ServicesTrio from "@/components/mogen/services-trio";
-import WebsiteQuestionnaire from "@/components/mogen/website-questionnaire";
+import Portfolio from "@/components/mogen/portfolio";
+import { HomepageClosingCta, HomepageJournal, HomepageProcess } from "@/components/mogen/homepage-sections";
 
 // Homepage metadata via Next.js API — canonical + OG/Twitter derive from configured site URL.
 const homeSeo = pageMetadata({
@@ -51,11 +54,11 @@ export default async function Home({ searchParams }: Readonly<HomeProps>) {
 
   // Carry allowlisted attribution (utm_*) from the homepage URL into CTAs.
   const attribution = parseEnquiryAttribution((await searchParams) ?? {});
-  const fallbackPromotions = webPackages === null ? await loadActivePromotions() : [];
 
   // Build package tier data for the grid (7 web development tiers).
   // All packages from the DB catalogue are web development packages.
   const webPackageData = webPackages ?? [];
+  const latestArticles = getRegularPosts(getPosts()).slice(0, 3).map(toArticleSummary);
   const webPrices = (priceRows ?? [])
     .filter((p) => p.amountCents !== null)
     .map((p) => ({
@@ -108,6 +111,7 @@ export default async function Home({ searchParams }: Readonly<HomeProps>) {
         defaultServiceSlug="web-development"
         attribution={attribution}
         featuredPromotion={promotion}
+        overHeroImage
       />
       <main>
         <Hero
@@ -115,20 +119,25 @@ export default async function Home({ searchParams }: Readonly<HomeProps>) {
           attribution={attribution}
           featuredPromotion={promotion}
         />
+        <HomepagePromotion
+          promotion={promotion}
+          packages={webPackageData.map(({ id, name }) => ({ id, name }))}
+          prices={webPrices}
+          attribution={attribution}
+        />
         <WhatMogenDoes numbering={2} />
 
         <HomepageOffers
-          promotion={promotion}
           packages={webPackages === null ? null : packagesForGrid}
           prices={webPrices}
           attribution={attribution}
         />
-        {webPackages === null && (
-          <WebsiteQuestionnaire numbering={3} initialAttribution={attribution} promotions={fallbackPromotions} />
-        )}
-
-        <ServicesTrio featuredServiceSlug="web-development" />
-        <WhyMogen numbering={5} />
+        <Portfolio numbering={4} ctaHref="/services/web-development#assessment" ctaText="Get a website recommendation →" />
+        <HomepageProcess numbering={5} />
+        <ServicesTrio featuredServiceSlug="web-development" numbering={6} />
+        <WhyMogen numbering={7} />
+        <HomepageJournal articles={latestArticles} numbering={8} />
+        <HomepageClosingCta />
 
         <Footer
           defaultServiceSlug="web-development"
