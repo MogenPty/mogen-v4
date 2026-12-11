@@ -1,8 +1,7 @@
 import { getEffectiveStatus } from "@/data/promotions";
 import { getPackage } from "@/data/packages";
-import { databaseCatalogueEnabled, loadPublicWebPriceOptions } from "@/lib/catalogue/server";
+import { databaseCatalogueEnabled, loadPublicWebPriceOptions, loadPublishedWebCatalogue } from "@/lib/catalogue/server";
 import { loadPromotionBySlug } from "@/lib/catalogue/promotions-server";
-import { getPublishedWebPackage } from "@/db/catalogue";
 import { buildAuditEnquiryMessage, parseEnquiryContext, resolveEnquiryDetails } from "@/lib/enquiry/enquiry";
 import type { PopupEnquiry } from "@/components/mogen/enquiry-popup-host";
 
@@ -20,12 +19,13 @@ export async function GET(request: Request) {
     ? candidate : undefined;
   const packageId = promotion?.relatedPackage ?? input.package;
   const catalogueEnabled = databaseCatalogueEnabled();
-  const dbPackage = catalogueEnabled && packageId &&
+  const publicPackages = catalogueEnabled && packageId &&
     (!details.package || details.package.serviceSlug === "web-development" || promotion?.source === "database")
-    ? await getPublishedWebPackage(packageId)
+    ? await loadPublishedWebCatalogue()
     : undefined;
+  const dbPackage = publicPackages?.find(pkg => pkg.id === packageId);
   const knownPackage = promotion ? getPackage(packageId) : details.package;
-  const staticPackage = knownPackage?.serviceSlug === "web-development" && catalogueEnabled
+  const staticPackage = knownPackage?.serviceSlug === "web-development"
     ? undefined : knownPackage;
   const selectedPackage = dbPackage ?? staticPackage;
   const serviceSlug = promotion?.relatedService ?? (dbPackage ? "web-development" : details.service?.slug);

@@ -68,10 +68,10 @@ export default function Hero({
             <span className="small-caps text-muted-foreground">Websites for South African businesses</span>
           </div>
 
-          <h1 className="font-display text-[clamp(2.5rem,9vw,5rem)] leading-[0.95] font-black tracking-tight text-ink [text-shadow:0_1px_1px_rgb(0_0_0_/_0.28)] dark:[text-shadow:0_1px_1px_rgb(255_255_255_/_0.3)] lg:text-[clamp(3.25rem,4.9vw,5.25rem)]">
-            Professional {service.name}
+          <h1 className="font-display text-[clamp(2.5rem,9vw,5rem)] leading-[0.95] font-black tracking-tight text-ink lg:text-[clamp(3.25rem,4.9vw,5.25rem)]">
+            <span className="hero-title-outline">Professional {service.name}</span>
             <br />
-            <span className="text-catalyst [text-shadow:0_1px_1px_rgb(0_0_0_/_0.28)] dark:[text-shadow:0_0_12px_rgb(255_255_255_/_0.7),0_0_2px_rgb(255_255_255_/_0.9)]">
+            <span className="hero-title-outline text-catalyst">
               for South African Businesses.
             </span>
           </h1>
