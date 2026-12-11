@@ -15,7 +15,12 @@ const str = (value: unknown, fallback = "") => typeof value === "string" ? value
 const strings = (value: unknown): string[] => Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
 const rec = (value: unknown): Record<string, unknown> =>
   value !== null && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
-const date = (value: Date | null): string | undefined => value?.toISOString().slice(0, 10);
+const asDate = (value: Date | string | null): Date | null => {
+  if (value === null) return null;
+  const parsed = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+};
+const date = (value: Date | string | null): string | undefined => asDate(value)?.toISOString().slice(0, 10);
 const percent = (basisPoints: number) => new Intl.NumberFormat("en-ZA", { maximumFractionDigits: 2 }).format(basisPoints / 100);
 
 function discountSummary(target: CampaignTarget): string {
@@ -41,6 +46,9 @@ export function projectPromotion(
   now = new Date(),
 ): Promotion | undefined {
   if (!row.slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(row.slug)) return;
+  const startsAt = asDate(row.startsAt);
+  const endsAt = asDate(row.endsAt);
+  if ((row.startsAt && !startsAt) || (row.endsAt && !endsAt)) return;
   if (row.status === "draft" || row.status === "archived") return;
   const content = rec(row.presentation);
   // Marketing terms must be reviewed before any campaign can become public.
@@ -64,9 +72,9 @@ export function projectPromotion(
   const packageId = selected[0].option.packageId;
   const primary = selected[0];
   const status = row.status === "expired" ? "expired" :
-    row.endsAt && now >= row.endsAt ? "expired" :
-    row.startsAt && now < row.startsAt ? "scheduled" :
-    row.status === "scheduled" && !row.startsAt ? "scheduled" : "active";
+    endsAt && now >= endsAt ? "expired" :
+    startsAt && now < startsAt ? "scheduled" :
+    row.status === "scheduled" && !startsAt ? "scheduled" : "active";
   const pricing = selected.map(({ target, option, base, amount }, i) => ({
     label: target.appliesTo === "setup" ? "Setup fee" :
       option.billingMode === "managed_monthly" ? "Monthly subscription" :
@@ -89,8 +97,8 @@ export function projectPromotion(
     targetPriceOptionIds: [...new Set(selected.map(item => item.option.id))],
     name: row.name, shortDescription: str(content.shortDescription, row.description),
     description: row.description, status,
-    startDate: date(row.startsAt), endDate: date(row.endsAt),
-    startsAt: row.startsAt?.toISOString(), endsAt: row.endsAt?.toISOString(),
+    startDate: date(startsAt), endDate: date(endsAt),
+    startsAt: startsAt?.toISOString(), endsAt: endsAt?.toISOString(),
     isFeatured: row.isFeatured, sortOrder: row.sortOrder,
     pricing, eligibility: [
       ...(strings(content.eligibility).length ? strings(content.eligibility) : row.eligibility ? [row.eligibility] : []),

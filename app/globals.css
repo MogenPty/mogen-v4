@@ -265,6 +265,20 @@
   }
 }
 
+/* Hard two-tone edge for hero lettering. The --bone and --ink brand tokens
+   invert with the theme, keeping the inner/outer outline contrast consistent. */
+.hero-title-outline {
+  --outline-inner: hsl(var(--bone));
+  --outline-outer: hsl(var(--ink));
+  text-shadow:
+    -1px -1px 0 var(--outline-inner), 0 -1px 0 var(--outline-inner), 1px -1px 0 var(--outline-inner),
+    -1px 0 0 var(--outline-inner), 1px 0 0 var(--outline-inner),
+    -1px 1px 0 var(--outline-inner), 0 1px 0 var(--outline-inner), 1px 1px 0 var(--outline-inner),
+    -2px -2px 0 var(--outline-outer), 0 -2px 0 var(--outline-outer), 2px -2px 0 var(--outline-outer),
+    -2px 0 0 var(--outline-outer), 2px 0 0 var(--outline-outer),
+    -2px 2px 0 var(--outline-outer), 0 2px 0 var(--outline-outer), 2px 2px 0 var(--outline-outer);
+}
+
 @layer components {
   .font-display {
     font-family: var(--font-display);

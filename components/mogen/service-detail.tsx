@@ -18,7 +18,6 @@ import WebCataloguePricing from "@/components/mogen/web-catalogue-pricing";
 import type { PublicWebPriceChoice } from "@/components/mogen/web-price-options";
 import WebCatalogueFinder from "@/components/mogen/web-catalogue-finder";
 import type { CatalogueWebPackage } from "@/lib/catalogue/location-offer";
-import WebsiteQuestionnaire from "@/components/mogen/website-questionnaire";
 import { getService, SERVICES } from "@/data/services";
 import { getPackage } from "@/data/packages";
 import type { Promotion } from "@/data/promotions";
@@ -229,17 +228,24 @@ export default function ServiceDetail({
                   {service.name} packages
                 </h2>
                 <p className="mt-4 text-lg text-ink/70">
-                  {webPackages !== null && webPackages !== undefined
+                  {serviceSlug === "web-development"
                     ? "Choose a stage that suits your needs. Pricing and delivery are confirmed after reviewing your requirements."
                     : "Transparent rates, no lock-in surprises. Pick the tier that matches your stage — add-ons let you scale on demand."}
                 </p>
               </div>
-              {webPackages !== null && webPackages !== undefined ? (
+              {serviceSlug === "web-development" && webPackages !== null && webPackages !== undefined ? (
                 <WebCataloguePricing packages={webPackages} prices={webPrices} promotions={activePromotions}
                   onEnquire={openPackageEnquiry}
                   onGeneralEnquire={openServiceEnquiry}
                   recommendedPackageId={service.pricing?.find(tier => tier.featured)?.packageId} />
-              ) : service.pricing ? (
+              ) : serviceSlug === "web-development" ? (
+                <div className="border border-ink/15 bg-secondary p-6 sm:p-8">
+                  <p className="max-w-xl text-ink/75">Website package pricing is temporarily unavailable. Contact us and we’ll help you choose the right option.</p>
+                  <Link href="/contact?service=Web%20Development" className="mt-5 inline-flex bg-catalyst px-5 py-3 text-sm font-bold text-bone hover:bg-catalyst/90">
+                    Ask about a website →
+                  </Link>
+                </div>
+              ) : serviceSlug !== "web-development" && service.pricing ? (
                 <ServicePricing pricing={service.pricing} attribution={attribution}
                   onEnquire={openPackageEnquiry} />
               ) : null}
@@ -287,13 +293,6 @@ export default function ServiceDetail({
             target no matter which service is currently promoted. */}
         {serviceSlug === "web-development" && webPackages !== null && webPackages !== undefined && (
           <WebCatalogueFinder packages={webPackages} prices={webPrices} attribution={attribution} />
-        )}
-        {serviceSlug === "web-development" && webPackages === null && (
-          <WebsiteQuestionnaire
-            numbering={numbering++}
-            initialAttribution={attribution}
-            promotions={activePromotions}
-          />
         )}
 
         {/* RELATED ARTICLES — published articles for this service, hidden when none */}

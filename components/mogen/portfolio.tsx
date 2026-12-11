@@ -6,9 +6,15 @@ import MagneticButton from "./magnet-button";
 
 interface Props {
   numbering?: number;
+  ctaHref?: string;
+  ctaText?: string;
 }
 
-export default function Portfolio({ numbering = 1 }: Readonly<Props>) {
+export default function Portfolio({
+  numbering = 1,
+  ctaHref = "#assessment",
+  ctaText = "Start your project →",
+}: Readonly<Props>) {
   return (
     <BlueprintGrid id={"work"} className="bg-bone py-24 lg:py-32">
       <div className="mx-auto max-w-[1600px] px-6 lg:px-10">
@@ -85,8 +91,8 @@ export default function Portfolio({ numbering = 1 }: Readonly<Props>) {
         </div>
 
         <div className="mt-12">
-          <MagneticButton as="a" href="#assessment" variant="outline">
-            Start your project →
+          <MagneticButton as="a" href={ctaHref} variant="outline">
+            {ctaText}
           </MagneticButton>
         </div>
       </div>
