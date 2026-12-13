@@ -69,22 +69,9 @@ describe("pricing — service pages remain the price authority", () => {
     }
   });
 
-  it("keeps the approved package prices unchanged", () => {
+  it("does not duplicate database-backed Web Development prices in static service data", () => {
     const web = getService("web-development")!;
-    expect(
-      web.pricing?.find((p) => p.packageId === "seed")?.price,
-    ).toBe("R199");
-    expect(
-      web.pricing?.find((p) => p.packageId === "sprout")?.price,
-    ).toBe("R399");
-    expect(
-      web.pricing
-        ?.find((p) => p.packageId === "sprout")
-        ?.features.join(" "),
-    ).toContain("R1,200 once-off setup fee");
-    expect(
-      web.pricing?.find((p) => p.packageId === "vegetative")?.price,
-    ).toBe("R1,500");
+    expect(web.pricing).toBeUndefined();
     expect(getService("seo")?.pricing?.[0].price).toBe("R8,500");
     expect(
       getService("business-documentation")?.pricing?.find(

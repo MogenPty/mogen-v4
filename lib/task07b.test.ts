@@ -142,14 +142,8 @@ describe("task 7B — Sprout email wording", () => {
     );
   });
 
-  it("mirrors the wording in the Sprout service package", () => {
-    const sprout = getService("web-development")!.pricing!.find(
-      (p) => p.packageId === "sprout",
-    )!;
-    expect(sprout.features).toContain("Up to 5 email accounts");
-    expect(sprout.features.join(" ")).not.toContain(
-      "Mogen email services available",
-    );
+  it("does not keep a static Sprout service price package", () => {
+    expect(getService("web-development")!.pricing).toBeUndefined();
   });
 
   it("uses no 'Mogen email accounts' phrasing in public data", () => {
@@ -162,14 +156,9 @@ describe("task 7B — Sprout email wording", () => {
 });
 
 describe("task 7B — once-off vs monthly additional-page pricing", () => {
-  it("keeps the normal Extra page add-on once-off at R650", () => {
+  it("does not publish retired static web add-on prices", () => {
     const web = getService("web-development")!;
-    const extra = web.addons!.find((a) => a.name === "Extra page")!;
-    expect(extra.price).toBe("R650");
-    expect(extra.price).not.toContain("/month");
-    expect(extra.price).not.toContain("/ mo");
-    expect(extra.description.toLowerCase()).toContain("once-off");
-    expect(extra.description).not.toContain("/month");
+    expect(web.addons).toBeUndefined();
   });
 
   it("keeps Sprout additional pages recurring at R150/month", () => {
@@ -393,7 +382,7 @@ describe("featured promotion price point", () => {
 });
 
 describe("task 7B — package structure and enquiry context preserved", () => {
-  it("keeps the locked catalogue names, order and key prices", () => {
+  it("keeps the registered website package names without static prices", () => {
     expect(SERVICES.map((s) => s.slug)).toEqual([
       "web-development",
       "seo",
@@ -401,14 +390,10 @@ describe("task 7B — package structure and enquiry context preserved", () => {
       "business-documentation",
     ]);
     const web = getService("web-development")!;
-    expect(web.pricing?.map((p) => p.name)).toEqual([
-      "Seed",
-      "Sprout",
-      "Vegetative",
+    expect(web.pricing).toBeUndefined();
+    expect(["seed", "sprout", "seedling", "vegetative", "budding", "flowering", "ripening"].map(id => getPackage(id)?.name)).toEqual([
+      "Seed", "Sprout", "Seedling", "Vegetative", "Budding", "Flowering", "Ripening",
     ]);
-    const veg = web.pricing!.find((p) => p.packageId === "vegetative")!;
-    expect(veg.features).toContain("R2,000 once-off setup fee");
-    expect(veg.price).toBe("R1,500");
     const seo = getService("seo")!;
     expect(seo.pricing?.map((p) => p.name)).toEqual([
       "Ignition",
@@ -427,9 +412,7 @@ describe("task 7B — package structure and enquiry context preserved", () => {
     )!;
     expect(complete.price).toBe("From R4,900");
     expect(complete.features).toContain("Document pack (from 4 documents)");
-    for (const tier of web.pricing!) {
-      expect(getPackage(tier.packageId)?.serviceSlug).toBe("web-development");
-    }
+    expect(getPackage("sprout")?.serviceSlug).toBe("web-development");
   });
 
   it("resolves promotion-only URLs to package + service without redundancy", () => {

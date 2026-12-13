@@ -1,8 +1,8 @@
 # Mogen Web Development pricing / acquisition funnel launch checklist
 
-**Status: Production prices updated 11 December 2026; homepage release pending.**
+**Status: Production price rows verified; conflicting database discount campaigns archived 13 December 2026. Updated catalogue copy is ready for production deployment.**
 
-> **Commercial update — 11 December 2026:** This checklist's earlier launch status and pricing table are historical. The owner has authorised production prices with no setup fee; Managed Annual and Self-Hosted each equal 12 × Managed Monthly; Managed plans have a 12-month initial term; Self-Hosted is 50% upfront and 50% on delivery. Post-term support/maintenance and provider-based hosting/email pricing are deferred for later approval.
+> **Commercial update — 13 December 2026:** The owner has authorised production prices with no setup fee; Managed Annual and Self-Hosted each equal 12 × Managed Monthly; Managed plans have a 12-month initial term. Managed includes web hosting, email hosting, support and maintenance during that first year at no extra charge. Self-Hosted is 50% upfront and 50% on delivery, with one month of maintenance and three months of support; the customer arranges hosting and email. Do not show monetary provider “worth” values. Post-term monthly managed pricing and detailed support/maintenance packages are deferred for later approval.
 
 ## Offer ladder
 | Package | Managed Monthly (12 months) | Managed Annual (upfront) | Self-Hosted (once-off) | Setup |
@@ -15,7 +15,7 @@
 | Flowering | R1,799/month | R21,588 | R21,588 | R0 |
 | Ripening | Quote | Quote | Quote | R0 |
 
-Managed Annual and Self-Hosted both equal 12 monthly payments. Self-Hosted is paid 50% upfront and 50% on delivery. A complementary domain allowance up to R150/year is included; no price reduction applies for a free or customer-supplied domain. Amounts above R150 are separately quoted. Post-term support/maintenance and hosting/email rates are deferred.
+Managed Annual and Self-Hosted both equal 12 monthly payments. Self-Hosted is paid 50% upfront and 50% on delivery. Managed includes web hosting, email hosting, support and maintenance during its initial 12-month term; self-hosted includes one month of maintenance and three months of support. A complementary domain allowance up to R150/year is included with managed service; no price reduction applies for a free or customer-supplied domain. Amounts above R150 are separately quoted. No monetary “worth” amounts are displayed.
 
 Seed's R499 is once-off GBP + WhatsApp setup, not a self-hosted website option. Monthly/annual are recurring. Location recommendations: Maboloka=Sprout, Soshanguve=Vegetative, Centurion=Flowering.
 
@@ -31,7 +31,7 @@ Seed's R499 is once-off GBP + WhatsApp setup, not a self-hosted website option. 
 2. Verify all the features and exclusions in seeded data. Flowering currently promises a scoped commerce/booking/workflow foundation; Vegetative mentions scoped CMS. Either define the exact included boundaries or edit this copy before publishing. E-commerce, booking engines and bespoke workflows must not be unconditionally promised at fixed prices.
 3. Confirm domain, email, maintenance and storage allowances for Seedling through Flowering. Agreed Sive-host cap is 15 GB maximum combined files+mail for standard tiers; it is not automatically an allowance for every tier. Paid upgrades are separate.
 4. Review exact setup charges, deposits, subscriptions, cancellation, renewal, support, legal supplier identity and VAT wording before publication.
-5. Find and retire conflicting legacy Sprout R299/R399 promotional text across homepage, promotion routes, questionnaire, conversion bar and metadata. The SQL's database promotion check does NOT detect static promotions in data/promotions.ts.
+5. The two conflicting active database discount campaigns were archived on 13 December 2026. The database-backed public routes exclude archived campaigns and do not fall back to static promotions. Legacy static promotion definitions are not authoritative and must not be exposed by public routes.
 6. Enable MOGEN_WEB_CATALOGUE_SOURCE=database only after pointing production DATABASE_URL at the correct reviewed production Neon database.
 7. Exercise /pricing, /services/web-development#pricing, /locations/maboloka, /locations/soshanguve, /locations/centurion and /contact?service=web-development&package=sprout&priceOption=sprout-managed-monthly.
 8. Submit a real test enquiry with Turnstile; verify the package and price option in the outgoing email. Confirm mobile layout, analytics and operational inbox.

@@ -1,4 +1,4 @@
-import { getService } from "@/data/services";
+import { getPackage } from "@/data/packages";
 
 /**
  * Phase 3 website-requirements recommendation engine.
@@ -7,18 +7,13 @@ import { getService } from "@/data/services";
  * of the documented Web Development packages (Seed, Sprout, Vegetative) —
  * or to a consultation when the requirements exceed the documented scope.
  *
- * Authoritative source: `data/services.ts` (`web-development` pricing).
- * Package names are read from that data at call time — never invented
- * here. The rules below only reference capabilities explicitly documented
- * there:
+ * Current public pricing is database-backed. This legacy questionnaire only
+ * recommends a package; price and payment terms are shown on the catalogue.
  *
  * - Seed: starter website structure, mobile-first build structured for
  *   discovery, contact/enquiry path, next steps for SEO and growth.
- * - Sprout: professionally designed starter website, hosting + maintenance
- *   + ongoing support, up to 5 email accounts, launch-ready structure.
- * - Vegetative: unlimited pages, e-commerce / booking, schema &
- *   structured data, A/B test ready, priority support, dedicated lead,
- *   hosting + maintenance, up to 5 email accounts.
+ * - Sprout: a one-page starter website with up to five sections.
+ * - Vegetative: a website of up to ten pages with scoped CMS and enquiry flows.
  *
  * When requirements exceed that scope (custom apps, marketplaces, bespoke
  * integrations), the engine returns `needsConsultation` instead of forcing
@@ -74,39 +69,6 @@ export type WebPackageId = "seed" | "sprout" | "vegetative";
  */
 export type BillingMode = "once-off" | "subscription";
 
-/**
- * Managed (Mogen-hosted) display prices confirmed by the site owner
- * (Oct 2026). These match the documented subscription pricing in
- * `data/services.ts` — including the once-off setup fees, which
- * services.ts lists inside the feature text rather than structurally.
- * A consistency test below pins these strings to those documented
- * figures so the two can never drift apart silently.
- */
-export const MANAGED_PRICING: Record<
-  WebPackageId,
-  { price: string; cadence: string }
-> = {
-  seed: { price: "R199", cadence: "once-off" },
-  sprout: { price: "R1,200 setup + R399/pm", cadence: "" },
-  vegetative: { price: "R2,000 setup + R1,500/pm", cadence: "" },
-};
-
-/**
- * Once-off build prices confirmed by the site owner (Oct 2026) for
- * self-hosted builds. `data/services.ts` does not list a once-off
- * purchase mode, so these figures live here with owner provenance.
- * The "from" prefix is significant: Sprout and Vegetative vary with
- * final scope.
- */
-export const ONCE_OFF_PRICING: Record<
-  WebPackageId,
-  { price: string; cadence: string }
-> = {
-  seed: { price: "R499", cadence: "once-off" },
-  sprout: { price: "from R3,999", cadence: "once-off" },
-  vegetative: { price: "from R8,999", cadence: "once-off" },
-};
-
 export interface WebsiteRecommendation {
   /** Recommended package, or null when a consultation is needed. */
   packageId: WebPackageId | null;
@@ -127,8 +89,7 @@ export interface WebsiteRecommendation {
 }
 
 function packageName(id: WebPackageId): string {
-  const pricing = getService("web-development")?.pricing ?? [];
-  return pricing.find((p) => p.packageId === id)?.name ?? id;
+  return getPackage(id)?.name ?? id;
 }
 
 function goalReviewNote(req: WebsiteRequirements): string | undefined {
@@ -160,20 +121,6 @@ function billingReason(
     return "Shown with managed pricing — once-off builds are also available; mention it in your enquiry.";
   }
   return undefined;
-}
-
-/**
- * Display price for a recommendation: owner-confirmed once-off figures
- * for self-hosted builds, owner-confirmed managed figures (setup +
- * subscription, matching the documented pricing) otherwise. Returns
- * null for consultations.
- */
-export function recommendationPriceDisplay(
-  rec: WebsiteRecommendation,
-): { price: string; cadence: string } | null {
-  if (!rec.packageId || !rec.billing) return null;
-  if (rec.billing === "once-off") return ONCE_OFF_PRICING[rec.packageId];
-  return MANAGED_PRICING[rec.packageId];
 }
 
 /**

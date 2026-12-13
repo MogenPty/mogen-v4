@@ -30,22 +30,22 @@ function restoreCachedDate(value: Date | null): Date | null {
 
 const getCachedPublishedWebPackages = unstable_cache(
   () => getPublishedWebPackages(),
-  ["published-web-packages-v3"],
+  ["published-web-packages-v4"],
   { revalidate: WEB_CATALOGUE_CACHE_SECONDS, tags: [WEB_CATALOGUE_CACHE_TAGS.packages] },
 );
 const getCachedPublishedWebPrices = unstable_cache(
   () => getPublishedWebPriceOptions(),
-  ["published-web-prices-v3"],
+  ["published-web-prices-v4"],
   { revalidate: WEB_CATALOGUE_CACHE_SECONDS, tags: [WEB_CATALOGUE_CACHE_TAGS.prices] },
 );
 const getCachedPublicPromotionRows = unstable_cache(
   () => getAllPublicWebPromotionRows(),
-  ["public-web-promotion-rows-v3"],
+  ["public-web-promotion-rows-v4"],
   { revalidate: WEB_CATALOGUE_CACHE_SECONDS, tags: [WEB_CATALOGUE_CACHE_TAGS.promotions] },
 );
 const getCachedPromotionTargets = unstable_cache(
   () => getAllPromotionTargets(),
-  ["public-web-promotion-targets-v3"],
+  ["public-web-promotion-targets-v4"],
   { revalidate: WEB_CATALOGUE_CACHE_SECONDS, tags: [WEB_CATALOGUE_CACHE_TAGS.promotions] },
 );
 

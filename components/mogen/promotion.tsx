@@ -1,7 +1,6 @@
 import Link from "next/link";
 import {
   getFeaturedPricePoint,
-  getFeaturedPromotion,
   needsCadenceSuffix,
   type Promotion as PromotionData,
 } from "@/data/promotions";
@@ -21,9 +20,8 @@ interface Props {
    */
   attribution?: EnquiryAttribution;
   /**
-   * Explicitly featured promotion supplied by the homepage (which reads
-   * it from the central `getFeaturedPromotion()` selector). When omitted
-   * the section resolves it directly — same source, same rules.
+   * Explicitly featured, database-backed promotion supplied by the page.
+   * Omitting it hides the section; static campaign data is never a fallback.
    */
   promotion?: PromotionData;
 }
@@ -35,7 +33,7 @@ export default function Promotion({
 }: Readonly<Props>) {
   // Homepage shows only an active + explicitly featured promotion.
   // When none qualifies, no section is rendered at all.
-  const promo = promotionProp ?? getFeaturedPromotion();
+  const promo = promotionProp;
   if (!promo) return null;
 
   const headline = getFeaturedPricePoint(promo);

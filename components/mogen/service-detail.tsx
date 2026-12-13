@@ -237,7 +237,7 @@ export default function ServiceDetail({
                 <WebCataloguePricing packages={webPackages} prices={webPrices} promotions={activePromotions}
                   onEnquire={openPackageEnquiry}
                   onGeneralEnquire={openServiceEnquiry}
-                  recommendedPackageId={service.pricing?.find(tier => tier.featured)?.packageId} />
+                  recommendedPackageId="sprout" />
               ) : serviceSlug === "web-development" ? (
                 <div className="border border-ink/15 bg-secondary p-6 sm:p-8">
                   <p className="max-w-xl text-ink/75">Website package pricing is temporarily unavailable. Contact us and we’ll help you choose the right option.</p>

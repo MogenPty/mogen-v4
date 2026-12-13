@@ -2,7 +2,7 @@
 
 STATUS: **November proposal archived; use the owner-approved production schedule below.** All values in ZAR; no VAT added under the current supplier registration status.
 
-> **Approved commercial decision — 11 December 2026:** No setup fees; 12-month managed term; monthly amounts remain unchanged; Managed Annual and Self-Hosted are each 12 × the monthly amount. Support/maintenance after month 12 and provider-based hosting/email charges remain for a later package review.
+> **Approved commercial decision — 13 December 2026:** No setup fees; 12-month managed term; monthly amounts remain unchanged; Managed Annual and Self-Hosted are each 12 × the monthly amount. Managed service includes web hosting, email hosting, support and maintenance during the first 12 months at no extra charge. Self-Hosted includes one month of maintenance and three months of support, while the customer arranges hosting and email. Do not publish provider “worth” values. Monthly managed pricing after month 12 and detailed support/maintenance package scope remain for a later review.
 
 | Package | Scope | Managed Monthly | Managed Annual (12 months upfront) | Self-Hosted once-off | Setup fee |
 |---|---|---:|---:|---:|---:|
@@ -18,7 +18,7 @@ Managed Annual equals 12 monthly payments upfront. Managed Monthly and Managed A
 
 Domain allowance: up to R150 per year is complementary. If a customer uses a free or customer-supplied domain, there is no reduction in the package price. Domain costs above R150 are quoted as an extra and accepted before purchase.
 
-**Package inclusions remain subject to scope review.** Tier-specific service limits, email counts, hosting allocation, maintenance units after the first 12 months, page definitions, complexity caps, SEO, warranty and support still need approval. Larger builds must not be sold at fixed prices without a documented page/template and functionality scope. All websites exclude bespoke apps, transactions, portals, high-cost integrations and ecommerce unless explicitly quoted. Optional features and storage upgrades are quoted separately.
+**Package inclusions remain subject to scope review.** Tier-specific service limits, email counts, hosting allocation, maintenance units after the first 12 months, page definitions, complexity caps, SEO, warranty and detailed support limits still need approval. Do not advertise provider cost or “worth” amounts. Larger builds must not be sold at fixed prices without a documented page/template and functionality scope. All websites exclude bespoke apps, transactions, portals, high-cost integrations and ecommerce unless explicitly quoted. Optional features and storage upgrades are quoted separately.
 
 ## Sales positioning
 - Maboloka: Sprout featured. Cards Sprout, Seedling, Vegetative, Need Larger?.
@@ -39,7 +39,7 @@ The products are not like-for-like; VAT, themes, CMS, hosting, copywriting, cont
 - Six-month managed subscription revenue (before setup fee): Sprout R1,194; Seedling R2,694; Vegetative R4,794; Budding R7,194; Flowering R10,794. Most larger sites are unprofitable unless the extra setup fee and standardised delivery contain costs. Assess build hours and customer affordability.
 - Annual subscriptions provide a discounted annual payment **every year**, not a first-year price; maintenance scope must be sustainable.
 - Need service tier entitlements and limits plus POPIA/consumer contract review. Do not repeat Sprout's 1 GB/1 mailbox automatically in larger packages without agreement.
-- Keep existing published/legacy promotions untouched until carefully transitioned, avoid double pricing and misleading offers.
+- The legacy Sprout and Seedling database discount campaigns were archived on 13 December 2026 because their prices and setup-fee terms no longer match the approved schedule. Do not reactivate without a fresh promotion approval.
 - All offered prices and terms must respect the fact Mogen currently operates as a non-VAT-registered sole proprietorship; do not claim corporate status.
 
 ## Next steps

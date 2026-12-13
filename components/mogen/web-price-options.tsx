@@ -27,10 +27,10 @@ const labels: Record<BillingMode, string> = {
   self_hosted: "Self-Hosted",
 };
 const descriptions: Record<BillingMode, string> = {
-  managed_monthly: "A 12-month managed website term, paid monthly. Support, maintenance, hosting and email rates after month 12 will be agreed separately.",
-  managed_annual: "The same 12-month managed website term, paid upfront at exactly 12 monthly payments.",
+  managed_monthly: "A 12-month managed website term, paid monthly. Web hosting, email hosting, support and maintenance are included for this first year at no extra charge. Ongoing managed service rates after month 12 will be agreed separately.",
+  managed_annual: "The same 12-month managed website term, paid upfront at exactly 12 monthly payments. Web hosting, email hosting, support and maintenance are included for this first year at no extra charge.",
   once_off: "One-time setup. Any later fixes are quoted separately.",
-  self_hosted: "A one-time website project priced at 12 monthly payments. You handle hosting and maintenance.",
+  self_hosted: "A one-time website project priced at 12 monthly payments, split 50% before work and 50% on delivery. You arrange hosting and email; one month of maintenance and three months of support are included.",
 };
 
 const priority: Record<BillingMode, number> = { managed_monthly: 0, managed_annual: 1, self_hosted: 2, once_off: 3 };

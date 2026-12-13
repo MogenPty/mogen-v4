@@ -1,12 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getService } from "@/data/services";
-import {
-  MANAGED_PRICING,
-  ONCE_OFF_PRICING,
-  recommendPackage,
-  recommendationPriceDisplay,
-  type WebsiteRequirements,
-} from "./recommendation";
+import { recommendPackage, type WebsiteRequirements } from "./recommendation";
 
 const BASE: WebsiteRequirements = {
   goal: "enquiries",
@@ -160,56 +154,12 @@ describe("website-requirements recommendation", () => {
 });
 
 describe("managed billing", () => {
-  it("uses the owner-confirmed managed figures exactly", () => {
-    expect(MANAGED_PRICING.seed).toEqual({
-      price: "R199",
-      cadence: "once-off",
-    });
-    expect(MANAGED_PRICING.sprout).toEqual({
-      price: "R1,200 setup + R399/pm",
-      cadence: "",
-    });
-    expect(MANAGED_PRICING.vegetative).toEqual({
-      price: "R2,000 setup + R1,500/pm",
-      cadence: "",
-    });
-  });
-
-  it("keeps managed display consistent with documented pricing", () => {
-    const pricing = getService("web-development")?.pricing ?? [];
-    const byId = (id: string) => pricing.find((p) => p.packageId === id);
-    // Seed matches the documented price exactly.
-    expect(MANAGED_PRICING.seed.price).toBe(byId("seed")?.price);
-    // Sprout/Vegetative carry the documented monthly prices plus the
-    // documented setup fees (listed in the package feature text).
-    const allText = pricing
-      .flatMap((p) => [p.price, p.cadence, ...p.features])
-      .join(" ");
-    for (const figure of ["R399", "R1,200", "R1,500", "R2,000"]) {
-      expect(allText).toContain(figure);
-      expect(
-        MANAGED_PRICING.sprout.price + MANAGED_PRICING.vegetative.price,
-      ).toContain(figure);
-    }
+  it("does not keep a static web-development price fallback", () => {
+    expect(getService("web-development")?.pricing).toBeUndefined();
   });
 });
 
 describe("once-off billing", () => {
-  it("uses the owner-confirmed once-off figures exactly", () => {
-    expect(ONCE_OFF_PRICING.seed).toEqual({
-      price: "R499",
-      cadence: "once-off",
-    });
-    expect(ONCE_OFF_PRICING.sprout).toEqual({
-      price: "from R3,999",
-      cadence: "once-off",
-    });
-    expect(ONCE_OFF_PRICING.vegetative).toEqual({
-      price: "from R8,999",
-      cadence: "once-off",
-    });
-  });
-
   it("bills self-hosted builds once-off without changing the package", () => {
     const seed = recommendPackage({ ...BASE, runPreference: "once-off" });
     expect(seed.packageId).toBe("seed");
@@ -253,38 +203,5 @@ describe("once-off billing", () => {
   it("carries no billing for consultations", () => {
     const rec = recommendPackage({ ...BASE, needs: ["custom-app"] });
     expect(rec.billing).toBeNull();
-    expect(recommendationPriceDisplay(rec)).toBeNull();
-  });
-
-  it("resolves display prices per billing mode", () => {
-    expect(
-      recommendationPriceDisplay(
-        recommendPackage({ ...BASE, runPreference: "once-off" }),
-      ),
-    ).toEqual({ price: "R499", cadence: "once-off" });
-    expect(
-      recommendationPriceDisplay(
-        recommendPackage({
-          ...BASE,
-          runPreference: "once-off",
-          needs: ["blog"],
-        }),
-      ),
-    ).toEqual({ price: "from R3,999", cadence: "once-off" });
-    expect(
-      recommendationPriceDisplay(
-        recommendPackage({
-          ...BASE,
-          runPreference: "once-off",
-          needs: ["ecommerce"],
-        }),
-      ),
-    ).toEqual({ price: "from R8,999", cadence: "once-off" });
-    // Managed display carries setup + subscription per the price list.
-    expect(
-      recommendationPriceDisplay(
-        recommendPackage({ ...BASE, runPreference: "managed" }),
-      ),
-    ).toEqual({ price: "R1,200 setup + R399/pm", cadence: "" });
   });
 });

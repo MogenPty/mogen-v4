@@ -307,12 +307,8 @@ describe("promotion data carries the package chain", () => {
 });
 
 describe("final package matrix display", () => {
-  it("shows Web Development as Seed, Sprout, Vegetative", () => {
-    expect(getService("web-development")!.pricing?.map((p) => p.name)).toEqual([
-      "Seed",
-      "Sprout",
-      "Vegetative",
-    ]);
+  it("uses the database catalogue rather than a static Web Development price list", () => {
+    expect(getService("web-development")!.pricing).toBeUndefined();
   });
 
   it("shows SEO Core as 17 of 37 steps with Ignition, Scale, Dominance", () => {
@@ -335,29 +331,8 @@ describe("final package matrix display", () => {
     expect(complete.price).toBe("From R4,900");
   });
 
-  it("shows Sprout at the normal R399/month with a R1,200 setup fee", () => {
-    const sprout = getService("web-development")!.pricing!.find(
-      (p) => p.packageId === "sprout",
-    )!;
-    expect(sprout.price).toBe("R399");
-    expect(sprout.cadence).toBe("/ month");
-    expect(sprout.features).toContain("R1,200 once-off setup fee");
-  });
-
-  it("shows Vegetative at R1,500/month with a R2,000 setup fee", () => {
-    const vegetative = getService("web-development")!.pricing!.find(
-      (p) => p.packageId === "vegetative",
-    )!;
-    expect(vegetative.price).toBe("R1,500");
-    expect(vegetative.cadence).toBe("/ month");
-    expect(vegetative.features).toContain("R2,000 once-off setup fee");
-  });
-
   it("keeps every tier's normal pricing with its package identifier", () => {
     const prices: Record<string, string> = {
-      seed: "R199",
-      sprout: "R399",
-      vegetative: "R1,500",
       ignition: "R8,500",
       scale: "R16,500",
       dominance: "R32,000",
