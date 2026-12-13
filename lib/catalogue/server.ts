@@ -11,10 +11,13 @@ import { isPublicWebPrice, type WebPriceOption } from "./commercial";
 import { projectLocationOffer } from "./location-offer";
 
 const defaultCatalogueCacheSeconds = 24 * 60 * 60;
-const configuredCacheSeconds = Number(process.env.MOGEN_WEB_CATALOGUE_CACHE_SECONDS);
-export const WEB_CATALOGUE_CACHE_SECONDS = Number.isSafeInteger(configuredCacheSeconds) && configuredCacheSeconds > 0
-  ? configuredCacheSeconds
-  : defaultCatalogueCacheSeconds;
+const configuredCacheSeconds = Number(
+  process.env.MOGEN_WEB_CATALOGUE_CACHE_SECONDS,
+);
+export const WEB_CATALOGUE_CACHE_SECONDS =
+  Number.isSafeInteger(configuredCacheSeconds) && configuredCacheSeconds > 0
+    ? configuredCacheSeconds
+    : defaultCatalogueCacheSeconds;
 
 export const WEB_CATALOGUE_CACHE_TAGS = {
   packages: "web-catalogue-packages",
@@ -24,29 +27,42 @@ export const WEB_CATALOGUE_CACHE_TAGS = {
 
 function restoreCachedDate(value: Date | null): Date | null {
   if (value === null) return null;
-  const restored = value instanceof Date ? value : new Date(value as unknown as string);
+  const restored =
+    value instanceof Date ? value : new Date(value as unknown as string);
   return Number.isNaN(restored.getTime()) ? null : restored;
 }
 
 const getCachedPublishedWebPackages = unstable_cache(
   () => getPublishedWebPackages(),
   ["published-web-packages-v4"],
-  { revalidate: WEB_CATALOGUE_CACHE_SECONDS, tags: [WEB_CATALOGUE_CACHE_TAGS.packages] },
+  {
+    revalidate: WEB_CATALOGUE_CACHE_SECONDS,
+    tags: [WEB_CATALOGUE_CACHE_TAGS.packages],
+  },
 );
 const getCachedPublishedWebPrices = unstable_cache(
   () => getPublishedWebPriceOptions(),
   ["published-web-prices-v4"],
-  { revalidate: WEB_CATALOGUE_CACHE_SECONDS, tags: [WEB_CATALOGUE_CACHE_TAGS.prices] },
+  {
+    revalidate: WEB_CATALOGUE_CACHE_SECONDS,
+    tags: [WEB_CATALOGUE_CACHE_TAGS.prices],
+  },
 );
 const getCachedPublicPromotionRows = unstable_cache(
   () => getAllPublicWebPromotionRows(),
   ["public-web-promotion-rows-v4"],
-  { revalidate: WEB_CATALOGUE_CACHE_SECONDS, tags: [WEB_CATALOGUE_CACHE_TAGS.promotions] },
+  {
+    revalidate: WEB_CATALOGUE_CACHE_SECONDS,
+    tags: [WEB_CATALOGUE_CACHE_TAGS.promotions],
+  },
 );
 const getCachedPromotionTargets = unstable_cache(
   () => getAllPromotionTargets(),
   ["public-web-promotion-targets-v4"],
-  { revalidate: WEB_CATALOGUE_CACHE_SECONDS, tags: [WEB_CATALOGUE_CACHE_TAGS.promotions] },
+  {
+    revalidate: WEB_CATALOGUE_CACHE_SECONDS,
+    tags: [WEB_CATALOGUE_CACHE_TAGS.promotions],
+  },
 );
 
 /** Explicit opt-in. Do not enable until pricing, promotions and enquiries are validated. */
@@ -89,39 +105,48 @@ export async function loadLocationWebOffer(slug: string) {
  * Pricing options remain invisible until BOTH parent package and payment row
  * are published, monetary fields are approved, and effective dates are valid.
  */
-export async function loadPublicWebPriceOptions(): Promise<WebPriceOption[] | null> {
+export async function loadPublicWebPriceOptions(): Promise<
+  WebPriceOption[] | null
+> {
   if (!databaseCatalogueEnabled()) return null;
   try {
     const [packages, priceRows] = await Promise.all([
       getCachedPublishedWebPackages(),
       getCachedPublishedWebPrices(),
     ]);
-    const ids = new Set(packages.map(pkg => pkg.id));
-    const prices = priceRows.flatMap(price => {
+    const ids = new Set(packages.map((pkg) => pkg.id));
+    const prices = priceRows.flatMap((price) => {
       const effectiveFrom = restoreCachedDate(price.effectiveFrom);
       const effectiveUntil = restoreCachedDate(price.effectiveUntil);
-      if ((price.effectiveFrom && !effectiveFrom) || (price.effectiveUntil && !effectiveUntil)) return [];
+      if (
+        (price.effectiveFrom && !effectiveFrom) ||
+        (price.effectiveUntil && !effectiveUntil)
+      )
+        return [];
       return [{ ...price, effectiveFrom, effectiveUntil }];
     });
     return prices
-      .filter(price => isPublicWebPrice(price as WebPriceOption, ids))
-      .map(price => ({
-        id: price.id,
-        packageId: price.packageId,
-        billingMode: price.billingMode,
-        status: price.status,
-        currency: price.currency,
-        amountCents: price.amountCents,
-        setupFeeCents: price.setupFeeCents,
-        depositPercent: price.depositPercent,
-        minimumMonths: price.minimumMonths,
-        initialHostingMonths: price.initialHostingMonths,
-        hostingResponsibility: price.hostingResponsibility,
-        maintenanceResponsibility: price.maintenanceResponsibility,
-        handoverPolicy: price.handoverPolicy,
-        effectiveFrom: price.effectiveFrom,
-        effectiveUntil: price.effectiveUntil,
-      } as WebPriceOption));
+      .filter((price) => isPublicWebPrice(price as WebPriceOption, ids))
+      .map(
+        (price) =>
+          ({
+            id: price.id,
+            packageId: price.packageId,
+            billingMode: price.billingMode,
+            status: price.status,
+            currency: price.currency,
+            amountCents: price.amountCents,
+            setupFeeCents: price.setupFeeCents,
+            depositPercent: price.depositPercent,
+            minimumMonths: price.minimumMonths,
+            initialHostingMonths: price.initialHostingMonths,
+            hostingResponsibility: price.hostingResponsibility,
+            maintenanceResponsibility: price.maintenanceResponsibility,
+            handoverPolicy: price.handoverPolicy,
+            effectiveFrom: price.effectiveFrom,
+            effectiveUntil: price.effectiveUntil,
+          }) as WebPriceOption,
+      );
   } catch {
     return null;
   }

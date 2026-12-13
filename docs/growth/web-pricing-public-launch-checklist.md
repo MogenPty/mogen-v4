@@ -5,21 +5,23 @@
 > **Commercial update — 13 December 2026:** The owner has authorised production prices with no setup fee; Managed Annual and Self-Hosted each equal 12 × Managed Monthly; Managed plans have a 12-month initial term. Managed includes web hosting, email hosting, support and maintenance during that first year at no extra charge. Self-Hosted is 50% upfront and 50% on delivery, with one month of maintenance and three months of support; the customer arranges hosting and email. Do not show monetary provider “worth” values. Post-term monthly managed pricing and detailed support/maintenance packages are deferred for later approval.
 
 ## Offer ladder
-| Package | Managed Monthly (12 months) | Managed Annual (upfront) | Self-Hosted (once-off) | Setup |
-|---|---:|---:|---:|---:|
-| Seed | — | — | — | R0 |
-| Sprout | R199/month | R2,388 | R2,388 | R0 |
-| Seedling | R449/month | R5,388 | R5,388 | R0 |
-| Vegetative | R799/month | R9,588 | R9,588 | R0 |
-| Budding | R1,199/month | R14,388 | R14,388 | R0 |
-| Flowering | R1,799/month | R21,588 | R21,588 | R0 |
-| Ripening | Quote | Quote | Quote | R0 |
+
+| Package    | Managed Monthly (12 months) | Managed Annual (upfront) | Self-Hosted (once-off) | Setup |
+| ---------- | --------------------------: | -----------------------: | ---------------------: | ----: |
+| Seed       |                           — |                        — |                      — |    R0 |
+| Sprout     |                  R199/month |                   R2,388 |                 R2,388 |    R0 |
+| Seedling   |                  R449/month |                   R5,388 |                 R5,388 |    R0 |
+| Vegetative |                  R799/month |                   R9,588 |                 R9,588 |    R0 |
+| Budding    |                R1,199/month |                  R14,388 |                R14,388 |    R0 |
+| Flowering  |                R1,799/month |                  R21,588 |                R21,588 |    R0 |
+| Ripening   |                       Quote |                    Quote |                  Quote |    R0 |
 
 Managed Annual and Self-Hosted both equal 12 monthly payments. Self-Hosted is paid 50% upfront and 50% on delivery. Managed includes web hosting, email hosting, support and maintenance during its initial 12-month term; self-hosted includes one month of maintenance and three months of support. A complementary domain allowance up to R150/year is included with managed service; no price reduction applies for a free or customer-supplied domain. Amounts above R150 are separately quoted. No monetary “worth” amounts are displayed.
 
 Seed's R499 is once-off GBP + WhatsApp setup, not a self-hosted website option. Monthly/annual are recurring. Location recommendations: Maboloka=Sprout, Soshanguve=Vegetative, Centurion=Flowering.
 
 ## Implemented on feature branch
+
 - Web Development service already uses published DB prices, billing selector and contact CTA.
 - Location cards now show published monthly price and managed setup fee, and carry selected priceOption into /contact.
 - Seed one-time price is visible in Web Development catalogue and location callouts.
@@ -27,6 +29,7 @@ Seed's R499 is once-off GBP + WhatsApp setup, not a self-hosted website option. 
 - Manual publication switch: drizzle/0009_publish_web_catalogue_AFTER_APPROVAL.sql. It does NOT run automatically.
 
 ## Launch blockers / checks
+
 1. Confirm production has reviewed schema, 7 packages, 3 location offers and the 16 priced options. Migrate after review; NEVER point production to the development branch mogen-packages-dev.
 2. Verify all the features and exclusions in seeded data. Flowering currently promises a scoped commerce/booking/workflow foundation; Vegetative mentions scoped CMS. Either define the exact included boundaries or edit this copy before publishing. E-commerce, booking engines and bespoke workflows must not be unconditionally promised at fixed prices.
 3. Confirm domain, email, maintenance and storage allowances for Seedling through Flowering. Agreed Sive-host cap is 15 GB maximum combined files+mail for standard tiers; it is not automatically an allowance for every tier. Paid upgrades are separate.
@@ -39,6 +42,7 @@ Seed's R499 is once-off GBP + WhatsApp setup, not a self-hosted website option. 
 10. After explicit final approval: take backups, apply manual publication switch on production only, confirm 7 published packages and 16 published prices, then deploy and monitor.
 
 ## Funnel
+
 Homepage/location/local SEO -> Web Development pricing -> billing choice -> package-aware contact -> Turnstile -> email -> human follow-up -> quotation / signed agreement / deposit.
 Cloudflare pilot is explicitly deferred. Customer acquisition and public website conversion take priority.
 
@@ -46,9 +50,9 @@ Cloudflare pilot is explicitly deferred. Customer acquisition and public website
 
 - `components/mogen/web-catalogue-finder.tsx` now shows the published Managed Monthly starting price for every recommended fixed-price package, the associated managed setup fee, and a deep link into /contact carrying the validated priceOption identifier. Seed uses its Once-Off price; Ripening stays quotation-only.
 - `app/page.tsx` and `components/mogen/service-detail.tsx` pass validated published price choices into the finder, with UTM attribution from the homepage/service page.
-- Existing `data/promotions.ts` *already expires* all static web-development promotions when `MOGEN_WEB_CATALOGUE_SOURCE=database`. Historical promotion-detail pages can still display old prices labelled expired; check search engines/indexing and decide whether to redirect or noindex them. Do not show a stale promotion as currently available.
+- Existing `data/promotions.ts` _already expires_ all static web-development promotions when `MOGEN_WEB_CATALOGUE_SOURCE=database`. Historical promotion-detail pages can still display old prices labelled expired; check search engines/indexing and decide whether to redirect or noindex them. Do not show a stale promotion as currently available.
 - As confirmed by the user, migration 0009 has been applied to `mogen-packages-dev`, and `scripts/verify-web-pricing-published.mjs` PASSED: 7 published development packages and 16 published development price options. This is not a production launch.
-- The legacy `data/services.ts` still contains older Seed/Sprout/Vegetative pricing as a *fallback* when database mode is disabled. Keep the flag enabled in the **development preview environment** while testing, and do not change live production until a production DB has been prepared and verified.
+- The legacy `data/services.ts` still contains older Seed/Sprout/Vegetative pricing as a _fallback_ when database mode is disabled. Keep the flag enabled in the **development preview environment** while testing, and do not change live production until a production DB has been prepared and verified.
 - The developer must still run `pnpm typecheck`, `pnpm build`, and the targeted catalogue/contact regression tests for this new React wiring. No local tests were executed by the assistant. Vercel build/check status was pending at the time of the commit.
 
 ### Immediate QA sequence on local development branch
@@ -92,4 +96,3 @@ Manually validate:
 - Test mobile and dark-mode component colours. If using a different accent, pass `accent="ink"` or `accent="secondary"` to `WebCatalogueFinder`.
 - Verify Turnstile (site key plus expected action and hostname) and real test email delivery; no customer data should be submitted to development without informed consent.
 - **Do not migrate or change the production DB** yet. As of this commit, automated typecheck/build and live interactive tests have not been executed by the assistant; await developer results.
-
