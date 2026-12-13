@@ -12,22 +12,22 @@ const database = loadDatabaseEnvironment({ operation: "Published pricing verific
 const sql = neon(database.databaseUrl);
 
 const expected = [
-  ["seed-once-off", "seed", "once_off", 49900, 0],
-  ["sprout-managed-monthly", "sprout", "managed_monthly", 19900, 0],
-  ["sprout-once-off", "sprout", "managed_annual", 149900, 0],
-  ["sprout-self-hosted", "sprout", "self_hosted", 179900, 0],
-  ["seedling-managed-monthly", "seedling", "managed_monthly", 44900, 99900],
-  ["seedling-once-off", "seedling", "managed_annual", 349900, 99900],
-  ["seedling-self-hosted", "seedling", "self_hosted", 549900, 0],
-  ["vegetative-managed-monthly", "vegetative", "managed_monthly", 79900, 199900],
-  ["vegetative-once-off", "vegetative", "managed_annual", 649900, 199900],
-  ["vegetative-self-hosted", "vegetative", "self_hosted", 999900, 0],
-  ["budding-managed-monthly", "budding", "managed_monthly", 119900, 299900],
-  ["budding-once-off", "budding", "managed_annual", 999900, 299900],
-  ["budding-self-hosted", "budding", "self_hosted", 1499900, 0],
-  ["flowering-managed-monthly", "flowering", "managed_monthly", 179900, 499900],
-  ["flowering-once-off", "flowering", "managed_annual", 1499900, 499900],
-  ["flowering-self-hosted", "flowering", "self_hosted", 2299900, 0],
+  ["seed-once-off", "seed", "once_off", 49900, 0, null, null],
+  ["sprout-managed-monthly", "sprout", "managed_monthly", 19900, 0, null, 12],
+  ["sprout-once-off", "sprout", "managed_annual", 238800, 0, null, 12],
+  ["sprout-self-hosted", "sprout", "self_hosted", 238800, 0, 50, null],
+  ["seedling-managed-monthly", "seedling", "managed_monthly", 44900, 0, null, 12],
+  ["seedling-once-off", "seedling", "managed_annual", 538800, 0, null, 12],
+  ["seedling-self-hosted", "seedling", "self_hosted", 538800, 0, 50, null],
+  ["vegetative-managed-monthly", "vegetative", "managed_monthly", 79900, 0, null, 12],
+  ["vegetative-once-off", "vegetative", "managed_annual", 958800, 0, null, 12],
+  ["vegetative-self-hosted", "vegetative", "self_hosted", 958800, 0, 50, null],
+  ["budding-managed-monthly", "budding", "managed_monthly", 119900, 0, null, 12],
+  ["budding-once-off", "budding", "managed_annual", 1438800, 0, null, 12],
+  ["budding-self-hosted", "budding", "self_hosted", 1438800, 0, 50, null],
+  ["flowering-managed-monthly", "flowering", "managed_monthly", 179900, 0, null, 12],
+  ["flowering-once-off", "flowering", "managed_annual", 2158800, 0, null, 12],
+  ["flowering-self-hosted", "flowering", "self_hosted", 2158800, 0, 50, null],
 ];
 const expectedIds = new Set(expected.map(row => row[0]));
 const packageIds = new Set(["seed", "sprout", "seedling", "vegetative", "budding", "flowering", "ripening"]);
@@ -36,7 +36,8 @@ const expectedFeatured = new Map([["maboloka", "sprout"], ["soshanguve", "vegeta
 try {
   const [packages, prices, offers] = await Promise.all([
     sql`SELECT id, status FROM public.web_packages ORDER BY stage`,
-    sql`SELECT id, package_id, billing_mode, status, currency, amount_cents, setup_fee_cents
+    sql`SELECT id, package_id, billing_mode, status, currency, amount_cents, setup_fee_cents,
+               deposit_percent, minimum_months
          FROM public.web_package_prices ORDER BY package_id, billing_mode`,
     sql`SELECT location_slug, featured_package_id FROM public.web_location_offers ORDER BY location_slug`,
   ]);
@@ -47,12 +48,13 @@ try {
   }
   if (prices.length !== expected.length) errors.push(`Expected exactly 16 pricing options, found ${prices.length}.`);
   const byId = new Map(prices.map(p => [p.id, p]));
-  for (const [id, packageId, mode, amount, setup] of expected) {
+  for (const [id, packageId, mode, amount, setup, deposit, minimumMonths] of expected) {
     const row = byId.get(id);
     if (!row) { errors.push(`Missing option: ${id}`); continue; }
     if (row.package_id !== packageId || row.billing_mode !== mode ||
         row.status !== "published" || row.currency !== "ZAR" ||
-        row.amount_cents !== amount || row.setup_fee_cents !== setup) {
+        row.amount_cents !== amount || row.setup_fee_cents !== setup ||
+        row.deposit_percent !== deposit || row.minimum_months !== minimumMonths) {
       errors.push(`Incorrect publication or price: ${id}`);
     }
   }
