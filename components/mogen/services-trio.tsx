@@ -46,15 +46,16 @@ const SERVICES: ServiceTrioItem[] = [
 
 interface ServicesTrioProps {
   featuredServiceSlug: string;
+  numbering?: number;
 }
 
-export default function ServicesTrio({ featuredServiceSlug }: Readonly<ServicesTrioProps>) {
+export default function ServicesTrio({ featuredServiceSlug, numbering = 4 }: Readonly<ServicesTrioProps>) {
   const otherServices = SERVICES.filter(({ slug }) => slug !== featuredServiceSlug);
 
   return (
     <BlueprintGrid id="services" className="bg-secondary py-20 lg:py-28">
       <div className="mx-auto max-w-[1600px] px-6 lg:px-10">
-        <SectionLabel index="// 4 — Services" title="Other Services" />
+        <SectionLabel index={`// ${String(numbering).padStart(2, "0")} — Services`} title="Other Services" />
         <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
           {otherServices.map((svc) => (
             <article

@@ -27,10 +27,10 @@ const labels: Record<BillingMode, string> = {
   self_hosted: "Self-Hosted",
 };
 const descriptions: Record<BillingMode, string> = {
-  managed_monthly: "Mogen hosts, maintains and supports your website on an ongoing subscription.",
-  managed_annual: "The same managed hosting, maintenance and support, billed annually at the same recurring rate.",
+  managed_monthly: "A 12-month managed website term, paid monthly. Support, maintenance, hosting and email rates after month 12 will be agreed separately.",
+  managed_annual: "The same 12-month managed website term, paid upfront at exactly 12 monthly payments.",
   once_off: "One-time setup. Any later fixes are quoted separately.",
-  self_hosted: "Mogen hands over the source code and project files. You handle hosting and maintenance.",
+  self_hosted: "A one-time website project priced at 12 monthly payments. You handle hosting and maintenance.",
 };
 
 const priority: Record<BillingMode, number> = { managed_monthly: 0, managed_annual: 1, self_hosted: 2, once_off: 3 };
@@ -104,8 +104,9 @@ export default function WebPriceOptions({
               {setupPromotion?.note && <p className="mt-1">{setupPromotion.note}</p>}
             </div>
           )}
-          {selected.minimumMonths !== null && selected.minimumMonths > 0 && <p className={`text-sm ${inverse ? "text-bone/70" : "text-ink/70"}`}>Minimum term: {selected.minimumMonths} months</p>}
-          {selected.depositPercent !== null && selected.depositPercent > 0 && <p className={`text-sm ${inverse ? "text-bone/70" : "text-ink/70"}`}>Deposit: {selected.depositPercent}%</p>}
+          {selected.minimumMonths !== null && selected.minimumMonths > 0 && <p className={`text-sm ${inverse ? "text-bone/70" : "text-ink/70"}`}>Fixed term: {selected.minimumMonths} months</p>}
+          {selected.depositPercent !== null && selected.depositPercent > 0 && selected.billingMode !== "self_hosted" && <p className={`text-sm ${inverse ? "text-bone/70" : "text-ink/70"}`}>Deposit: {selected.depositPercent}%</p>}
+          {selected.billingMode === "self_hosted" && selected.depositPercent === 50 && <p className={`text-sm ${inverse ? "text-bone/70" : "text-ink/70"}`}>Payment split: 50% before work begins, 50% on delivery.</p>}
           {selected.billingMode === "managed_annual" && selected.initialHostingMonths !== null && <p className={`text-sm ${inverse ? "text-bone/70" : "text-ink/70"}`}>Initial hosting: {selected.initialHostingMonths} months</p>}
           <p className={`text-sm ${inverse ? "text-bone/70" : "text-ink/70"}`}>{descriptions[selected.billingMode]}</p>
           <p className={`text-xs ${inverse ? "text-bone/60" : "text-ink/60"}`}>{selected.handoverPolicy}</p>

@@ -114,67 +114,84 @@ export async function POST(req: Request) {
   let approvedPriceOptionLabel: string | undefined;
   let approvedPromotionName: string | undefined;
   let approvedPromotion: ApprovedPromotionSnapshot | undefined;
-  // In catalogue mode, package IDs must resolve to a published Neon record.
-  // Do not trust a package ID supplied by the browser or a stale promotion.
-  if (databaseCatalogueEnabled() && typeof body === "object" && body !== null) {
-    const submitted = body as Record<string, unknown>;
-    const packageId = typeof submitted.package === "string" ? submitted.package.trim() : "";
-    if (submitted.service === "Web Development" && packageId) {
-      const approved = await getPublishedWebPackage(packageId);
-      if (!approved) {
+  try {
+    if (!databaseCatalogueEnabled() && typeof body === "object" && body !== null) {
+      const submitted = body as Record<string, unknown>;
+      if (submitted.service === "Web Development" &&
+          (submitted.package || submitted.priceOption || submitted.promotion)) {
         return NextResponse.json(
-          { ok: false, error: "This package is not currently available. Please choose another option." },
+          { ok: false, error: "Website packages and promotions are temporarily unavailable. Please send a general enquiry." },
           { status: 400 },
         );
       }
-      approvedPackageName = approved.name;
-      const optionId = typeof submitted.priceOption === "string" ? submitted.priceOption.trim() : "";
-      if (optionId) {
-        const priceOption = await getPublishedWebPriceOption(optionId);
-        if (!priceOption || priceOption.packageId !== approved.id ||
-            !isPublicWebPrice(priceOption as WebPriceOption, new Set([approved.id]))) {
+    }
+    // In catalogue mode, package IDs must resolve to a published Neon record.
+    // Do not trust a package ID supplied by the browser or a stale promotion.
+    if (databaseCatalogueEnabled() && typeof body === "object" && body !== null) {
+      const submitted = body as Record<string, unknown>;
+      const packageId = typeof submitted.package === "string" ? submitted.package.trim() : "";
+      if (submitted.service === "Web Development" && packageId) {
+        const approved = await getPublishedWebPackage(packageId);
+        if (!approved) {
           return NextResponse.json(
-            { ok: false, error: "That payment option is no longer available. Please select an available option." },
+            { ok: false, error: "This package is not currently available. Please choose another option." },
             { status: 400 },
           );
         }
-        const modes: Record<string, string> = {
-          managed_monthly: "Managed Monthly",
-          managed_annual: "Managed Annually",
-          once_off: "Once-Off",
-          self_hosted: "Self-Hosted",
-        };
-        approvedPriceOptionLabel = modes[priceOption.billingMode];
-      }
-    } else if (submitted.priceOption) {
-      // A billing option must never be accepted without its parent package.
-      return NextResponse.json(
-        { ok: false, error: "Please select a website package for this payment option." },
-        { status: 400 },
-      );
-    }
-    const promotionSlug = typeof submitted.promotion === "string" ? submitted.promotion.trim() : "";
-    if (promotionSlug) {
-      const campaign = await loadPromotionBySlug(promotionSlug, submittedAt);
-      const promotionOptionIds = campaign?.targetPriceOptionIds ??
-        (campaign?.targetPriceOptionId ? [campaign.targetPriceOptionId] : []);
-      if (!campaign || campaign.status !== "active" ||
-          submitted.service !== "Web Development" ||
-          submitted.package !== campaign.relatedPackage ||
-          !promotionOptionIds.includes(String(submitted.priceOption ?? ""))) {
+        approvedPackageName = approved.name;
+        const optionId = typeof submitted.priceOption === "string" ? submitted.priceOption.trim() : "";
+        if (optionId) {
+          const priceOption = await getPublishedWebPriceOption(optionId);
+          if (!priceOption || priceOption.packageId !== approved.id ||
+              !isPublicWebPrice(priceOption as WebPriceOption, new Set([approved.id]))) {
+            return NextResponse.json(
+              { ok: false, error: "That payment option is no longer available. Please select an available option." },
+              { status: 400 },
+            );
+          }
+          const modes: Record<string, string> = {
+            managed_monthly: "Managed Monthly",
+            managed_annual: "Managed Annually",
+            once_off: "Once-Off",
+            self_hosted: "Self-Hosted",
+          };
+          approvedPriceOptionLabel = modes[priceOption.billingMode];
+        }
+      } else if (submitted.priceOption) {
+        // A billing option must never be accepted without its parent package.
         return NextResponse.json(
-          { ok: false, error: "This promotion is unavailable for the selected package and payment option. Please choose an available offer." },
+          { ok: false, error: "Please select a website package for this payment option." },
           { status: 400 },
         );
       }
-      approvedPromotionName = campaign.name;
-      approvedPromotion = {
-        name: campaign.name,
-        pricing: campaign.pricing.filter(line => line.priceOptionId === submitted.priceOption),
-        startsAt: campaign.startsAt,
-        endsAt: campaign.endsAt,
-      };
+      const promotionSlug = typeof submitted.promotion === "string" ? submitted.promotion.trim() : "";
+      if (promotionSlug) {
+        const campaign = await loadPromotionBySlug(promotionSlug, submittedAt);
+        const promotionOptionIds = campaign?.targetPriceOptionIds ??
+          (campaign?.targetPriceOptionId ? [campaign.targetPriceOptionId] : []);
+        if (!campaign || campaign.status !== "active" ||
+            submitted.service !== "Web Development" ||
+            submitted.package !== campaign.relatedPackage ||
+            !promotionOptionIds.includes(String(submitted.priceOption ?? ""))) {
+          return NextResponse.json(
+            { ok: false, error: "This promotion is unavailable for the selected package and payment option. Please choose an available offer." },
+            { status: 400 },
+          );
+        }
+        approvedPromotionName = campaign.name;
+        approvedPromotion = {
+          name: campaign.name,
+          pricing: campaign.pricing.filter(line => line.priceOptionId === submitted.priceOption),
+          startsAt: campaign.startsAt,
+          endsAt: campaign.endsAt,
+        };
+      }
     }
+  } catch {
+    return NextResponse.json(
+      { ok: false, error: "We couldn’t verify the website package right now. Please try again shortly or send a general enquiry." },
+      { status: 503, headers: { "Retry-After": "60" } },
+    );
   }
 
   let provider: MailProvider;

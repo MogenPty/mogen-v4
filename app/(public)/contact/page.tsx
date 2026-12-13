@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import Contact from "@/components/mogen/contact";
-import { databaseCatalogueEnabled, loadPublicWebPriceOptions } from "@/lib/catalogue/server";
+import { databaseCatalogueEnabled, loadPublicWebPriceOptions, loadPublishedWebCatalogue } from "@/lib/catalogue/server";
 import { loadActivePromotions } from "@/lib/catalogue/promotions-server";
 import { getEffectiveStatus } from "@/data/promotions";
 import { PACKAGES } from "@/data/packages";
-import { getPublishedWebPackages } from "@/db/catalogue";
-import { getPublishedWebPackage, getPublishedWebPriceOption } from "@/db/catalogue";
 import { isPublicWebPrice, type WebPriceOption } from "@/lib/catalogue/commercial";
 import { siteConfig } from "@/data/site";
 import {
@@ -89,13 +87,14 @@ export default async function ContactPage({
   const context = parseEnquiryContext(resolvedSearchParams);
   const details = resolveEnquiryDetails(context);
   const catalogueEnabled = databaseCatalogueEnabled();
-  // In database mode, Web Development choices come from published Neon rows.
-  // Other service packages continue to use the backwards-compatible registry.
-  const [publishedWebPackages, publishedPriceRows, activePromotions] = await Promise.all([
-    catalogueEnabled ? getPublishedWebPackages() : Promise.resolve([]),
+  // In database mode, Web Development choices come from the shared public
+  // catalogue cache. Other service packages use the existing registry.
+  const [packageRows, publishedPriceRows, activePromotions] = await Promise.all([
+    catalogueEnabled ? loadPublishedWebCatalogue() : Promise.resolve([]),
     loadPublicWebPriceOptions(),
     catalogueEnabled ? loadActivePromotions() : Promise.resolve([]),
   ]);
+  const publishedWebPackages = packageRows ?? [];
   const priceOptions = (publishedPriceRows ?? []).filter(option => option.amountCents !== null).map(option => ({ id: option.id, packageId: option.packageId, billingMode: option.billingMode, amountCents: option.amountCents as number, setupFeeCents: option.setupFeeCents, minimumMonths: option.minimumMonths, depositPercent: option.depositPercent, initialHostingMonths: option.initialHostingMonths, handoverPolicy: option.handoverPolicy }));
   const availablePackages = catalogueEnabled
     ? [
@@ -104,7 +103,7 @@ export default async function ContactPage({
           id: pkg.id, name: pkg.name, serviceSlug: "web-development",
         })),
       ]
-    : PACKAGES;
+    : PACKAGES.filter(pkg => pkg.serviceSlug !== "web-development");
 
   const campaignSlug = typeof resolvedSearchParams.promotion === "string" ? resolvedSearchParams.promotion : "";
   const candidateCampaign = activePromotions.find(promotion => promotion.slug === campaignSlug);
@@ -121,7 +120,7 @@ export default async function ContactPage({
   const approvedCampaign = campaignMatches ? liveCampaign : undefined;
   const requestedPackageId = approvedCampaign?.relatedPackage ?? context.package;
   const dbPackage = catalogueEnabled && requestedPackageId
-    ? await getPublishedWebPackage(requestedPackageId)
+    ? publishedWebPackages.find(pkg => pkg.id === requestedPackageId)
     : undefined;
   // Do not preselect a draft/retired web package or a superseded web promotion.
   const selectedPackage = catalogueEnabled
@@ -132,7 +131,7 @@ export default async function ContactPage({
     ? resolvedSearchParams.priceOption : undefined;
   const effectivePriceOptionId = requestedPriceOption ?? approvedCampaign?.targetPriceOptionId;
   const priceOption = catalogueEnabled && dbPackage && effectivePriceOptionId
-    ? await getPublishedWebPriceOption(effectivePriceOptionId) : undefined;
+    ? publishedPriceRows?.find(option => option.id === effectivePriceOptionId) : undefined;
   const selectedPriceOption = priceOption && dbPackage &&
     priceOption.packageId === dbPackage.id &&
     isPublicWebPrice(priceOption as WebPriceOption, new Set([dbPackage.id]))

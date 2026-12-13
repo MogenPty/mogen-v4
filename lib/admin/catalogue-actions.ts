@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { eq, sql } from "drizzle-orm";
 import { z } from "zod";
@@ -9,6 +9,7 @@ import { webPackages, webPackagePrices, webPromotions, webPromotionPrices } from
 import { requireCatalogueAdmin } from "./access";
 import { isPublicWebPrice, validPromotionTarget, applyDiscountCents, type WebPriceOption, type WebPromotionTarget } from "@/lib/catalogue/commercial";
 import { projectPromotion } from "@/lib/catalogue/promotion-projection";
+import { WEB_CATALOGUE_CACHE_TAGS } from "@/lib/catalogue/server";
 
 const id = z.string().trim().min(1).max(120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 const text = z.string().trim().max(3000);
@@ -26,6 +27,9 @@ function validDate(input: string) {
   return value;
 }
 function refresh(changedPromotionPaths: string[] = []) {
+  updateTag(WEB_CATALOGUE_CACHE_TAGS.packages);
+  updateTag(WEB_CATALOGUE_CACHE_TAGS.prices);
+  updateTag(WEB_CATALOGUE_CACHE_TAGS.promotions);
   revalidatePath("/");
   revalidatePath("/pricing");
   revalidatePath("/services/web-development");

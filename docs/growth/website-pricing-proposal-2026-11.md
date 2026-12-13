@@ -1,22 +1,24 @@
 # Mogen seven-package website pricing proposal — November 2026
 
-STATUS: **USER-AUTHORISED FOR DEVELOPMENT-DATABASE DRAFT ENTRY, NOT APPROVED FOR PUBLICATION**. All values in ZAR, no VAT charged while the actual supplier is not VAT-registered. Never set status=published or change production without explicit commercial approval.
+STATUS: **November proposal archived; use the owner-approved production schedule below.** All values in ZAR; no VAT added under the current supplier registration status.
 
-| Package | Scope | Managed Monthly | Managed Annually (recurring/year) | Self-Hosted once-off | Managed setup fee |
+> **Approved commercial decision — 11 December 2026:** No setup fees; 12-month managed term; monthly amounts remain unchanged; Managed Annual and Self-Hosted are each 12 × the monthly amount. Support/maintenance after month 12 and provider-based hosting/email charges remain for a later package review.
+
+| Package | Scope | Managed Monthly | Managed Annual (12 months upfront) | Self-Hosted once-off | Setup fee |
 |---|---|---:|---:|---:|---:|
-| Seed | GBP + WhatsApp Business, no website; one-off only | — | — | — | — |
-| Sprout | One landing page, 5 sections | 199 | 1499 | 1799 | 0 |
-| Seedling | Up to 5 pages | 449 | 3499 | 5499 | 999 |
-| Vegetative | Up to 10 pages | 799 | 6499 | 9999 | 1999 |
-| Budding | Up to 15 pages | 1199 | 9999 | 14999 | 2999 |
-| Flowering | Up to 25 pages | 1799 | 14999 | 22999 | 4999 |
+| Seed | GBP + WhatsApp Business, no website; one-off only | — | — | — | R0 |
+| Sprout | One landing page, up to 5 sections | R199/month | R2,388 upfront | R2,388 | R0 |
+| Seedling | Up to 5 pages | R449/month | R5,388 upfront | R5,388 | R0 |
+| Vegetative | Up to 10 pages | R799/month | R9,588 upfront | R9,588 | R0 |
+| Budding | Up to 15 pages | R1,199/month | R14,388 upfront | R14,388 | R0 |
+| Flowering | Up to 25 pages | R1,799/month | R21,588 upfront | R21,588 | R0 |
 | Ripening | Custom-scoped | Quote | Quote | Quote | Quote |
 
-**Seed** separate proposed one-off price: R499 for GBP and WhatsApp setup, never a Self-Hosted website; now staged for development review, not published.
+Managed Annual equals 12 monthly payments upfront. Managed Monthly and Managed Annual have an initial 12-month term. Self-Hosted equals 12 monthly payments once-off, with 50% due before work and 50% on delivery. Seed remains a separate R499 once-off GBP and WhatsApp service, not a website package.
 
-**Already agreed Sprout only:** monthly R199, annual R1,499 recurring, self-hosted R1,799; initial six-month monthly commitment, 12-month annual billing cycle, no setup. Previously approved service spec applies.
+Domain allowance: up to R150 per year is complementary. If a customer uses a free or customer-supplied domain, there is no reduction in the package price. Domain costs above R150 are quoted as an extra and accepted before purchase.
 
-**For Seedling–Flowering the price figures and managed setup fees are authorised for development draft entry; package inclusions remain illustrative**: setup fees, service limits, email count, hosting allocation, maintenance units, minimum commitments, page definitions, complexity caps, SEO, warranty and support still need approval. Larger builds must not be sold at fixed prices without a documented page/template and functionality scope. All websites exclude bespoke apps, transactions, portals, high-cost integrations and ecommerce unless explicitly quoted. Optional features and storage upgrades quoted separately. No unconditional timelines or support warranties.
+**Package inclusions remain subject to scope review.** Tier-specific service limits, email counts, hosting allocation, maintenance units after the first 12 months, page definitions, complexity caps, SEO, warranty and support still need approval. Larger builds must not be sold at fixed prices without a documented page/template and functionality scope. All websites exclude bespoke apps, transactions, portals, high-cost integrations and ecommerce unless explicitly quoted. Optional features and storage upgrades are quoted separately.
 
 ## Sales positioning
 - Maboloka: Sprout featured. Cards Sprout, Seedling, Vegetative, Need Larger?.

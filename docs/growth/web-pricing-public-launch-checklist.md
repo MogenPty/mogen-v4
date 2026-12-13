@@ -1,17 +1,21 @@
 # Mogen Web Development pricing / acquisition funnel launch checklist
 
-**Status: CODE STAGED, NOT LIVE.** Do not imply a pricing launch happened until production is reviewed and published.
+**Status: Production prices updated 11 December 2026; homepage release pending.**
+
+> **Commercial update — 11 December 2026:** This checklist's earlier launch status and pricing table are historical. The owner has authorised production prices with no setup fee; Managed Annual and Self-Hosted each equal 12 × Managed Monthly; Managed plans have a 12-month initial term; Self-Hosted is 50% upfront and 50% on delivery. Post-term support/maintenance and provider-based hosting/email pricing are deferred for later approval.
 
 ## Offer ladder
-| Package | Monthly | Annual | Self-hosted | Managed setup |
+| Package | Managed Monthly (12 months) | Managed Annual (upfront) | Self-Hosted (once-off) | Setup |
 |---|---:|---:|---:|---:|
-| Seed | — | — | R499 one-time business presence setup (no website) | — |
-| Sprout | R199 | R1,499 | R1,799 | R0 |
-| Seedling | R449 | R3,499 | R5,499 | R999 |
-| Vegetative | R799 | R6,499 | R9,999 | R1,999 |
-| Budding | R1,199 | R9,999 | R14,999 | R2,999 |
-| Flowering | R1,799 | R14,999 | R22,999 | R4,999 |
-| Ripening | Quote | Quote | Quote | Quote |
+| Seed | — | — | — | R0 |
+| Sprout | R199/month | R2,388 | R2,388 | R0 |
+| Seedling | R449/month | R5,388 | R5,388 | R0 |
+| Vegetative | R799/month | R9,588 | R9,588 | R0 |
+| Budding | R1,199/month | R14,388 | R14,388 | R0 |
+| Flowering | R1,799/month | R21,588 | R21,588 | R0 |
+| Ripening | Quote | Quote | Quote | R0 |
+
+Managed Annual and Self-Hosted both equal 12 monthly payments. Self-Hosted is paid 50% upfront and 50% on delivery. A complementary domain allowance up to R150/year is included; no price reduction applies for a free or customer-supplied domain. Amounts above R150 are separately quoted. Post-term support/maintenance and hosting/email rates are deferred.
 
 Seed's R499 is once-off GBP + WhatsApp setup, not a self-hosted website option. Monthly/annual are recurring. Location recommendations: Maboloka=Sprout, Soshanguve=Vegetative, Centurion=Flowering.
 
