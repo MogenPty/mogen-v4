@@ -69,7 +69,9 @@ describe("task 7A — current service catalogue", () => {
 
 describe("task 7A — web development packages", () => {
   it("does not retain a static website price fallback", () => {
-    expect(getService("web-development")?.pricing).toBeUndefined();
+    const service = getService("web-development");
+    expect(service).toBeDefined();
+    expect(Object.hasOwn(service!, "pricing")).toBe(false);
     const detail = readSource("components/mogen/service-detail.tsx");
     expect(detail).toContain("WebCataloguePricing packages={webPackages}");
     expect(detail).toContain("Website package pricing is temporarily unavailable");

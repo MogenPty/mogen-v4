@@ -3,7 +3,7 @@ import WebPriceOptions, {
   type OpenWebEnquiry,
   type PublicWebPriceChoice,
 } from "@/components/mogen/web-price-options";
-import type { Promotion } from "@/data/promotions";
+import type { Promotion } from "@/lib/catalogue/promotion-types";
 import type { CatalogueWebPackage } from "@/lib/catalogue/location-offer";
 
 export default function WebCataloguePricing({
@@ -62,7 +62,7 @@ export default function WebCataloguePricing({
         year at no extra charge. Self-Hosted costs the same as 12 monthly
         payments, split 50% before work begins and 50% on delivery; it includes
         one month of maintenance and three months of support, while you arrange
-        hosting and email. A domain allowance up to R150 per year is included
+        hosting and email. A domain allowance is included
         with managed service; any amount above it is quoted separately. Using a
         free or customer-supplied domain does not reduce the price. Ongoing
         managed service rates after month 12 will be agreed separately.

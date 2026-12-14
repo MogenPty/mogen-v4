@@ -8,7 +8,7 @@ import { WhatsappLogoIcon } from "@phosphor-icons/react/dist/csr/WhatsappLogo";
 import { XLogoIcon } from "@phosphor-icons/react/dist/csr/XLogo";
 import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
-import type { Promotion } from "@/data/promotions";
+import type { Promotion } from "@/lib/catalogue/promotion-types";
 import { siteConfig } from "@/data/site";
 import { useConversionCta } from "@/lib/conversion/use-conversion-cta";
 import type { EnquiryAttribution } from "@/lib/enquiry/enquiry";

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import type { Promotion } from "@/data/promotions";
+import type { Promotion } from "@/lib/catalogue/promotion-types";
 import type { EnquiryAttribution } from "@/lib/enquiry/enquiry";
 import { useConversionCta } from "@/lib/conversion/use-conversion-cta";
 import { cn } from "@/lib/utils";

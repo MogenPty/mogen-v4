@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { Promotion } from "@/data/promotions";
+import type { Promotion } from "@/lib/catalogue/promotion-types";
 import type { EnquiryAttribution } from "@/lib/enquiry/enquiry";
 import EnquiryModal, { type EnquiryContext, type EnquiryPaymentOption } from "./enquiry-modal";
 import HomepagePromotionCard from "./homepage-promotion-card";

@@ -1,5 +1,7 @@
 # Database-driven Mogen promotions (development rollout)
 
+> **Current state (2026-12-13):** The rollout notes below are historical. Promotions are database-only in all environments; the former `MOGEN_WEB_CATALOGUE_SOURCE` flag is obsolete and static campaign data has been removed from the public runtime.
+
 **Status:** Code committed on `feat/neon-drizzle-web-catalogue`. Production must remain unchanged.
 
 ## Architecture

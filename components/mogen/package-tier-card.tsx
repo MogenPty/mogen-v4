@@ -1,7 +1,9 @@
 "use client";
 
 import { ArrowRight, Check } from "lucide-react";
+import Link from "next/link";
 import { withAttribution } from "@/lib/enquiry/enquiry";
+import type { Promotion } from "@/lib/catalogue/promotion-types";
 import MagneticButton from "./magnet-button";
 
 export interface PackageTierCardProps {
@@ -16,6 +18,7 @@ export interface PackageTierCardProps {
     cadence: string;
     setupFee?: string;
     minimumMonths: number | null;
+    promotion?: { promotional?: string; note?: string };
   };
   features: string[];
   seoScope: string[];
@@ -28,7 +31,8 @@ export interface PackageTierCardProps {
   /** UTM attribution. */
   attribution?: import("@/lib/enquiry/enquiry").EnquiryAttribution;
   /** Called when CTA clicked — opens enquiry modal with package context. Provided by parent grid. */
-  onEnquireClick?: (pkgId: string) => void;
+  onEnquireClick?: (pkgId: string, promotion?: Promotion) => void;
+  promotions?: Promotion[];
 }
 
 const sproutBenefits: Record<string, string> = {
@@ -52,6 +56,7 @@ export default function PackageTierCard({
   slug,
   attribution,
   onEnquireClick,
+  promotions = [],
 }: Readonly<PackageTierCardProps>) {
   const groups = [
     { label: "What you get", items: features },
@@ -70,7 +75,14 @@ export default function PackageTierCard({
       {description && description !== summary && <p className="mt-1 text-sm leading-relaxed text-white/85">{description}</p>}
 
       <div className="mt-5 border-y border-white/25 py-3">
-        <p className="font-display text-2xl font-black">{price ? `From ${price.amount}` : "Request a quote"}</p>
+        {price?.promotion?.promotional ? (
+          <p className="font-display text-2xl font-black">
+            <span className="mr-2 text-base font-semibold text-white/55 line-through">From {price.amount}</span>
+            <span>{price.promotion.promotional}</span>
+          </p>
+        ) : (
+          <p className="font-display text-2xl font-black">{price ? `From ${price.amount}` : "Request a quote"}</p>
+        )}
         {price && (
           <p className="mt-1 text-sm text-white/85">
             {price.cadence}
@@ -78,7 +90,31 @@ export default function PackageTierCard({
             {price.minimumMonths ? ` · ${price.minimumMonths}-month minimum` : ""}
           </p>
         )}
+        {price?.promotion?.note && <p className="mt-1 text-xs text-white/70">{price.promotion.note}</p>}
       </div>
+
+      {promotions.map((promotion) => (
+        <section key={promotion.slug} aria-label={`${promotion.name} promotion`} className="mt-5 rounded-lg border border-white/25 bg-white/5 p-4">
+          <p className="small-caps text-white/80">Promotion · {promotion.name}</p>
+          <p className="mt-2 text-sm text-white/80">{promotion.shortDescription}</p>
+          <ul className="mt-3 space-y-3">
+            {promotion.pricing.filter((line) => line.promotional).map((line, index) => (
+              <li key={`${line.priceOptionId ?? line.label}-${index}`}>
+                <p className="text-xs font-semibold text-white/70">{line.label}</p>
+                <p className="mt-1 font-display text-xl font-black">
+                  <span className="mr-2 text-sm font-semibold text-white/55 line-through">{line.regular}{line.cadence?.startsWith("/") ? line.cadence : ""}</span>
+                  <span className="text-catalyst">{line.promotional}{line.cadence?.startsWith("/") ? line.cadence : ""}</span>
+                </p>
+                {line.note && <p className="mt-1 text-xs text-white/70">{line.note}</p>}
+              </li>
+            ))}
+          </ul>
+          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
+            <button type="button" className="text-white underline underline-offset-4" onClick={() => onEnquireClick?.(id, promotion)}>Enquire with this offer</button>
+            <Link href={withAttribution(`/promotions/${promotion.slug}`, attribution)} className="inline-flex items-center gap-1 text-white/85 underline underline-offset-4">Terms and details <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" /></Link>
+          </div>
+        </section>
+      ))}
 
       <div className="mt-5 grid gap-5 sm:grid-cols-2">
         {groups.filter(({ items }) => items.length).map(({ label, items }) => (

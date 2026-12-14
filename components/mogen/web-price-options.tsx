@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import MogenSelect from "@/components/mogen/mogen-select";
-import type { Promotion } from "@/data/promotions";
+import type { Promotion } from "@/lib/catalogue/promotion-types";
 import type { BillingMode } from "@/lib/catalogue/commercial";
 
 export interface PublicWebPriceChoice {

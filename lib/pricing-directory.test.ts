@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { getPackage } from "@/data/packages";
 import { getService, SERVICES } from "@/data/services";
 
 function readSource(relativePath: string): string {
@@ -58,25 +57,16 @@ describe("pricing — service pages remain the price authority", () => {
     const detail = readSource("components/mogen/service-detail.tsx");
     expect(detail).toContain('id={"pricing"}');
     expect(detail).toContain("ServicePricing");
+    expect(detail).toContain("serviceCatalogue?.pricing");
   });
 
-  it("keeps every package identifier resolving to its owning service", () => {
+  it("keeps package prices and add-ons out of static service metadata", () => {
     for (const service of SERVICES) {
-      for (const tier of service.pricing ?? []) {
-        const pkg = getPackage(tier.packageId);
-        expect(pkg?.serviceSlug).toBe(service.slug);
-      }
+      expect(Object.hasOwn(service, "pricing")).toBe(false);
+      expect(Object.hasOwn(service, "addons")).toBe(false);
     }
-  });
-
-  it("does not duplicate database-backed Web Development prices in static service data", () => {
-    const web = getService("web-development")!;
-    expect(web.pricing).toBeUndefined();
-    expect(getService("seo")?.pricing?.[0].price).toBe("R8,500");
-    expect(
-      getService("business-documentation")?.pricing?.find(
-        (p) => p.packageId === "complete",
-      )?.price,
-    ).toBe("From R4,900");
+    const catalogue = readSource("lib/catalogue/server.ts");
+    expect(catalogue).toContain("loadPublishedServiceCatalogue");
+    expect(catalogue).toContain('"database"');
   });
 });

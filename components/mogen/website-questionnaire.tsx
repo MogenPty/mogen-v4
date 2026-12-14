@@ -8,8 +8,9 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import Script from "next/script";
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Promotion } from "@/data/promotions";
+import type { Promotion } from "@/lib/catalogue/promotion-types";
 import { getPackage } from "@/data/packages";
 import type { EnquiryAttribution } from "@/lib/enquiry/enquiry";
 import { withAttribution } from "@/lib/enquiry/enquiry";
@@ -729,7 +730,7 @@ export default function WebsiteQuestionnaire({
                           <>
                             <p className="mt-3 text-sm text-white/70 dark:text-secondary-foreground/70">
                               See current prices and payment options{" "}
-                              <a className="underline underline-offset-4" href="/services/web-development#pricing">on the website package page</a>.
+                              <Link className="underline underline-offset-4" href="/services/web-development#pricing">on the website package page</Link>.
                             </p>
                             {recommendation.billing === "once-off" && (
                               <p className="mt-2 text-sm text-white/60 dark:text-secondary-foreground/60">

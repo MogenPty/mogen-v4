@@ -1,5 +1,6 @@
 import "server-only";
-import { orderPublicPromotions, type Promotion } from "@/data/promotions";
+import { orderPublicPromotions } from "./promotion-format";
+import type { Promotion } from "./promotion-types";
 import { loadPublicWebPriceOptions, loadPublicPromotionData, databaseCatalogueEnabled } from "./server";
 import { projectPromotion, type CampaignTarget } from "./promotion-projection";
 

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { Promotion } from "@/data/promotions";
+import type { Promotion } from "@/lib/catalogue/promotion-types";
 import type { EnquiryAttribution } from "@/lib/enquiry/enquiry";
 import BlueprintGrid, { SectionLabel } from "./blueprint-grid";
 import ConversionBar from "./conversation-bar";

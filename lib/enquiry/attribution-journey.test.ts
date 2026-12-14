@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { getPromotionBySlug } from "@/data/promotions";
 import {
   ATTRIBUTION_KEYS,
   buildEnquiryHref,
@@ -102,13 +101,12 @@ describe("main campaign journey (promotion CTA)", () => {
   };
 
   it("carries promotion context + attribution into the Contact URL", () => {
-    const sprout = getPromotionBySlug(SPROUT_SLUG)!;
     // Visitor lands on the campaign URL; the page parses attribution.
     const attribution = parseEnquiryAttribution(campaignQuery);
     // Promotion CTA click → Contact (promotion slug only — the Contact
     // layer resolves package + service centrally).
     const href = buildEnquiryHref({
-      promotion: sprout.slug,
+      promotion: SPROUT_SLUG,
       attribution,
     });
     const params = paramsOf(href);
@@ -121,20 +119,18 @@ describe("main campaign journey (promotion CTA)", () => {
     expect(params.get("utm_content")).toBe("whatsapp-status");
   });
 
-  it("resolves the Contact URL to Web Development + Sprout + message", () => {
-    const sprout = getPromotionBySlug(SPROUT_SLUG)!;
+  it("keeps the promotion slug and attribution for server-side database validation", () => {
     const href = buildEnquiryHref({
-      promotion: sprout.slug,
+      promotion: SPROUT_SLUG,
       attribution: parseEnquiryAttribution(campaignQuery),
     });
     const details = resolveEnquiryDetails(
       parseEnquiryContext(paramsOf(href)),
     );
-    expect(details.serviceName).toBe("Web Development");
-    expect(details.package?.id).toBe("sprout");
-    expect(details.packageName).toBe("Sprout");
-    expect(details.promotion?.name).toBe("Mogen Sprout Website");
-    expect(details.message).toContain("Mogen Sprout Website");
+    expect(details.serviceName).toBeUndefined();
+    expect(details.package).toBeUndefined();
+    expect(details.promotion).toBeUndefined();
+    expect(details.message).toBeUndefined();
     expect(details.attribution).toEqual(campaignQuery);
   });
 });

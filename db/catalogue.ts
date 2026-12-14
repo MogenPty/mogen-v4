@@ -1,7 +1,14 @@
 import "server-only";
 import { and, asc, eq } from "drizzle-orm";
 import { getCatalogueDb } from "./client";
-import { webLocationOffers, webPackages, webPackagePrices, webPromotions, webPromotionPrices } from "./schema";
+import { serviceCatalogue, webLocationOffers, webPackages, webPackagePrices, webPromotions, webPromotionPrices } from "./schema";
+
+export async function getPublishedServiceCatalogue(serviceSlug: string) {
+  const [catalogue] = await getCatalogueDb().select().from(serviceCatalogue)
+    .where(and(eq(serviceCatalogue.serviceSlug, serviceSlug), eq(serviceCatalogue.status, "published")))
+    .limit(1);
+  return catalogue;
+}
 
 export async function getPublishedWebPackages() {
   return getCatalogueDb().select().from(webPackages)

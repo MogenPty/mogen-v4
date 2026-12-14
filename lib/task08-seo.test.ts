@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { getPost, POSTS } from "@/data/blog";
-import { getPromotionBySlug, getPublicPromotions } from "@/data/promotions";
+import { getPromotionBySlug, getPublicPromotions } from "@/lib/__fixtures__/legacy-promotions";
 import { getService, SERVICES } from "@/data/services";
 import { getSiteUrl } from "@/data/site";
 import { canonicalUrl, normalizePath, pageMetadata } from "@/lib/seo";

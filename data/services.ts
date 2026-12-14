@@ -13,22 +13,6 @@ interface Process {
   description: string;
 }
 
-interface Pricing {
-  name: string;
-  /** Package identifier from the central registry (`data/packages.ts`). */
-  packageId: string;
-  price: string;
-  cadence: string;
-  featured?: boolean;
-  features: string[];
-}
-
-interface AddOn {
-  name: string;
-  price: string;
-  description: string;
-}
-
 interface Faq {
   question: string;
   answer: string;
@@ -66,8 +50,6 @@ interface Service {
   intro: string;
   deliverables?: string[];
   process?: Process[];
-  pricing?: Pricing[];
-  addons?: AddOn[];
   faq?: Faq[];
   /** ConversionBar CTA copy + journey for this service. */
   conversionBar?: ConversionBarSettings;
@@ -200,73 +182,6 @@ export const SERVICES: Service[] = [
           "Ongoing content, links and reporting that grow rankings over time.",
       },
     ],
-    pricing: [
-      {
-        name: "Ignition",
-        packageId: "ignition",
-        price: "R8,500",
-        cadence: "/ month",
-        features: [
-          "Core 17 of 37 steps",
-          "Q1 Critical band",
-          "Q2 Reactive band",
-          "Local grid mapping (Pretoria)",
-          "Core Web Vitals remediation",
-          "Single-persona reporting",
-        ],
-      },
-      {
-        name: "Scale",
-        packageId: "scale",
-        price: "R16,500",
-        cadence: "/ month",
-        featured: true,
-        features: [
-          "All 37 steps across 4 bands",
-          "Triple-persona reporting",
-          "Q3 Strategic band",
-          "Schema & structured data",
-          "Competitor backlink work",
-          "Bi-weekly strategy review",
-        ],
-      },
-      {
-        name: "Dominance",
-        packageId: "dominance",
-        price: "R32,000",
-        cadence: "/ month",
-        features: [
-          "Aggressive remedy",
-          "Executive briefs",
-          "Backlink infiltration",
-          "Multi-location SEO",
-          "Dedicated strategist",
-          "Weekly reporting",
-        ],
-      },
-    ],
-    addons: [
-      {
-        name: "Extra location",
-        price: "R2,500 / mo",
-        description: "Add another location to your local SEO.",
-      },
-      {
-        name: "Landing page",
-        price: "R2,900",
-        description: "SEO-optimised landing page per service area.",
-      },
-      {
-        name: "Content writing",
-        price: "R650 / article",
-        description: "SEO content written and optimised.",
-      },
-      {
-        name: "Backlink audit",
-        price: "R3,500",
-        description: "Toxic link remediation and disavow.",
-      },
-    ],
     faq: [
       {
         question: "How long until I see results?",
@@ -342,72 +257,6 @@ export const SERVICES: Service[] = [
         position: "04",
         title: "Optimise",
         description: "Monthly reporting and continuous improvement.",
-      },
-    ],
-    pricing: [
-      {
-        name: "Starter",
-        packageId: "starter",
-        price: "R3,500",
-        cadence: "/ month",
-        features: [
-          "2 social posts / week",
-          "1 platform",
-          "Monthly report",
-          "Basic content plan",
-          "Community management",
-        ],
-      },
-      {
-        name: "Growth",
-        packageId: "growth",
-        price: "R7,500",
-        cadence: "/ month",
-        featured: true,
-        features: [
-          "4 posts / week",
-          "2 platforms",
-          "Paid ad management",
-          "1 email campaign",
-          "Monthly report",
-          "Strategy review",
-        ],
-      },
-      {
-        name: "Dominate",
-        packageId: "dominate",
-        price: "R15,000",
-        cadence: "/ month",
-        features: [
-          "Daily posting",
-          "3+ platforms",
-          "Full paid ad management",
-          "Content & email automation",
-          "Bi-weekly strategy",
-          "Dedicated manager",
-        ],
-      },
-    ],
-    addons: [
-      {
-        name: "Extra platform",
-        price: "R1,500 / mo",
-        description: "Add another social platform to your plan.",
-      },
-      {
-        name: "Influencer outreach",
-        price: "R3,500",
-        description: "Identify and brief local influencers.",
-      },
-      {
-        name: "Landing page",
-        price: "R2,900",
-        description: "Conversion-focused landing page for a campaign.",
-      },
-      {
-        name: "Extra ad spend mgmt",
-        price: "15% of spend",
-        description: "Management fee for additional ad budget.",
       },
     ],
     faq: [
@@ -491,74 +340,6 @@ export const SERVICES: Service[] = [
           "Final documents delivered as print-ready and editable files with a usage guide.",
       },
     ],
-    pricing: [
-      {
-        name: "Essential",
-        packageId: "essential",
-        price: "R1,900",
-        cadence: "once-off",
-        features: [
-          "Single document (up to 10 pages)",
-          "Professional formatting",
-          "2 revisions",
-          "Print-ready PDF",
-          "Editable source file",
-          "3-5 day delivery",
-        ],
-      },
-      {
-        name: "Standard",
-        packageId: "standard",
-        price: "R4,500",
-        cadence: "once-off",
-        featured: true,
-        features: [
-          "Up to 3 documents",
-          "Policies / procedures / forms",
-          "Consistent document system",
-          "Professional formatting",
-          "Unlimited revisions",
-          "1 week delivery",
-        ],
-      },
-      {
-        name: "Complete",
-        packageId: "complete",
-        price: "From R4,900",
-        cadence: "once-off",
-        features: [
-          "Document pack (from 4 documents)",
-          "Full template system",
-          "Version control setup",
-          "Team usage guide",
-          "Professional formatting",
-          "2 week delivery",
-        ],
-      },
-    ],
-    addons: [
-      {
-        name: "Additional document",
-        price: "R750",
-        description: "Extra document with consistent formatting.",
-      },
-      {
-        name: "Template conversion",
-        price: "R650",
-        description: "Convert existing document to professional template.",
-      },
-      {
-        name: "Procedure manual",
-        price: "R2,500",
-        description:
-          "Detailed procedure manual with steps and responsibilities.",
-      },
-      {
-        name: "Form design",
-        price: "R550",
-        description: "Professional form with logical fields and branding.",
-      },
-    ],
     faq: [
       {
         question: "What types of documents do you create?",
@@ -613,4 +394,4 @@ export const getConversionBarSettings = (
   return SERVICES.find((s) => s.slug === cleaned)?.conversionBar;
 };
 
-export type { AddOn, ConversionBarSettings, Faq, Pricing, Process, Service };
+export type { ConversionBarSettings, Faq, Process, Service };

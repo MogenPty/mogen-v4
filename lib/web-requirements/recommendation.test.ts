@@ -155,7 +155,9 @@ describe("website-requirements recommendation", () => {
 
 describe("managed billing", () => {
   it("does not keep a static web-development price fallback", () => {
-    expect(getService("web-development")?.pricing).toBeUndefined();
+    const service = getService("web-development");
+    expect(service).toBeDefined();
+    expect(Object.hasOwn(service!, "pricing")).toBe(false);
   });
 });
 

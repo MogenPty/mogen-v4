@@ -5,8 +5,8 @@ import {
   getEffectiveStatus,
   getPromotionStatusLabel,
   needsCadenceSuffix,
-  type Promotion,
-} from "@/data/promotions";
+} from "@/lib/catalogue/promotion-format";
+import type { Promotion } from "@/lib/catalogue/promotion-types";
 import type { EnquiryAttribution } from "@/lib/enquiry/enquiry";
 import { withAttribution } from "@/lib/enquiry/enquiry";
 import PromotionEnquiryCta from "./promotion-enquiry-cta";

@@ -1,8 +1,8 @@
 "use client";
 
 import { ArrowRight } from "lucide-react";
-import type { Promotion } from "@/data/promotions";
-import { formatPromotionPrice, getEffectiveStatus, getFeaturedPricePoint, getPromotionStatusLabel } from "@/data/promotions";
+import type { Promotion } from "@/lib/catalogue/promotion-types";
+import { formatPromotionPrice, getEffectiveStatus, getFeaturedPricePoint, getPromotionStatusLabel } from "@/lib/catalogue/promotion-format";
 import { buildEnquiryHref, withAttribution } from "@/lib/enquiry/enquiry";
 import MagneticButton from "./magnet-button";
 

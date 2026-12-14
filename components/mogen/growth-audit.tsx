@@ -11,7 +11,7 @@ import {
 import { useRouter } from "next/navigation";
 import Script from "next/script";
 import { type SubmitEvent, useEffect, useMemo, useRef, useState } from "react";
-import { getService } from "@/data/services";
+import type { ServicePricing } from "@/lib/catalogue/service-types";
 import { prevalidateUrl } from "@/lib/audit/prevalidate";
 import type { AuditResult } from "@/lib/audit/types";
 import { buildEnquiryHref } from "@/lib/enquiry/enquiry";
@@ -32,9 +32,10 @@ interface WidgetSlot {
 
 interface Props {
   numbering?: number;
+  seoPackages?: ServicePricing[];
 }
 
-export default function GrowthAudit({ numbering = 1 }: Readonly<Props>) {
+export default function GrowthAudit({ numbering = 1, seoPackages: cataloguePackages = [] }: Readonly<Props>) {
   const [step, setStep] = useState(0);
   const [url, setUrl] = useState("");
   const [scanning, setScanning] = useState(false);
@@ -61,7 +62,7 @@ export default function GrowthAudit({ numbering = 1 }: Readonly<Props>) {
   });
   // Single source of truth for the selected SEO package: derived from the
   // Service Interest value, drives both the select and the offer display.
-  const seoPackages = useMemo(() => getService("seo")?.pricing ?? [], []);
+  const seoPackages = useMemo(() => cataloguePackages, [cataloguePackages]);
   const selectedSeoPackage = useMemo(
     () => seoPackages.find((p) => p.packageId === form.service_interest),
     [seoPackages, form.service_interest],

@@ -2,8 +2,8 @@ import Link from "next/link";
 import {
   getFeaturedPricePoint,
   needsCadenceSuffix,
-  type Promotion as PromotionData,
-} from "@/data/promotions";
+} from "@/lib/catalogue/promotion-format";
+import type { Promotion as PromotionData } from "@/lib/catalogue/promotion-types";
 import type { EnquiryAttribution } from "@/lib/enquiry/enquiry";
 import { withAttribution } from "@/lib/enquiry/enquiry";
 import { formatNumber } from "@/lib/utils";

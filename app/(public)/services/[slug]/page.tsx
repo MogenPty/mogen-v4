@@ -7,7 +7,7 @@ import { siteConfig } from "@/data/site";
 import { getRelatedArticlesForService } from "@/lib/articles/related";
 import { parseEnquiryAttribution } from "@/lib/enquiry/enquiry";
 import { pageMetadata } from "@/lib/seo";
-import { loadPublishedWebCatalogue, loadPublicWebPriceOptions } from "@/lib/catalogue/server";
+import { loadPublishedServiceCatalogue, loadPublishedWebCatalogue, loadPublicWebPriceOptions } from "@/lib/catalogue/server";
 import { scheduleNotFound } from "@/lib/redirects/not-found";
 
 interface Props {
@@ -126,6 +126,7 @@ export default async function ServiceDetailPage({
   const activePromotions = await loadActivePromotions();
   const webPackages = slug === "web-development" ? await loadPublishedWebCatalogue() : null;
   const webPrices = slug === "web-development" ? await loadPublicWebPriceOptions() : null;
+  const serviceCatalogue = slug === "web-development" ? undefined : await loadPublishedServiceCatalogue(slug);
   const publicWebPrices = (webPrices ?? []).filter(p => p.amountCents !== null).map(p => ({
     id: p.id, packageId: p.packageId, billingMode: p.billingMode,
     amountCents: p.amountCents as number, setupFeeCents: p.setupFeeCents,
@@ -145,6 +146,7 @@ export default async function ServiceDetailPage({
         activePromotions={activePromotions}
         webPackages={webPackages}
         webPrices={publicWebPrices}
+        serviceCatalogue={serviceCatalogue}
       />
     </>
   );

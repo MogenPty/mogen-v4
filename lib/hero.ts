@@ -1,4 +1,4 @@
-import type { Promotion } from "@/data/promotions";
+import type { Promotion } from "@/lib/catalogue/promotion-types";
 import { getService } from "@/data/services";
 
 /**

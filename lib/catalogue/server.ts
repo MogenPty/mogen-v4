@@ -5,10 +5,12 @@ import {
   getAllPublicWebPromotionRows,
   getPublishedWebPackages,
   getPublishedWebPriceOptions,
+  getPublishedServiceCatalogue,
   getWebLocationOffer,
 } from "@/db/catalogue";
 import { isPublicWebPrice, type WebPriceOption } from "./commercial";
 import { projectLocationOffer } from "./location-offer";
+import { isPublishedServiceCatalogue } from "./service-validation";
 
 const defaultCatalogueCacheSeconds = 24 * 60 * 60;
 const configuredCacheSeconds = Number(
@@ -23,7 +25,17 @@ export const WEB_CATALOGUE_CACHE_TAGS = {
   packages: "web-catalogue-packages",
   prices: "web-catalogue-prices",
   promotions: "web-catalogue-promotions",
+  serviceCatalogue: "service-catalogue",
 } as const;
+
+const getCachedServiceCatalogue = unstable_cache(
+  (serviceSlug: string) => getPublishedServiceCatalogue(serviceSlug),
+  ["published-service-catalogue-v1"],
+  {
+    revalidate: WEB_CATALOGUE_CACHE_SECONDS,
+    tags: [WEB_CATALOGUE_CACHE_TAGS.serviceCatalogue],
+  },
+);
 
 function restoreCachedDate(value: Date | null): Date | null {
   if (value === null) return null;
@@ -65,9 +77,28 @@ const getCachedPromotionTargets = unstable_cache(
   },
 );
 
-/** Explicit opt-in. Do not enable until pricing, promotions and enquiries are validated. */
+/**
+ * All public prices and promotions are database-backed. Retained as a
+ * compatibility predicate for callers; unset or unrecognized env values
+ * also resolve to the database source.
+ */
 export function databaseCatalogueEnabled(): boolean {
-  return process.env.MOGEN_WEB_CATALOGUE_SOURCE === "database";
+  const configuredSource = process.env.MOGEN_CATALOGUE_SOURCE?.trim().toLowerCase();
+  // Database is the only supported backend. Missing, legacy, or unrecognized
+  // values normalize to database; no setting can reactivate static prices.
+  const source = configuredSource === "database" ? configuredSource : "database";
+  return source === "database";
+}
+
+export async function loadPublishedServiceCatalogue(serviceSlug: string) {
+  if (!databaseCatalogueEnabled()) return null;
+  try {
+    const row = await getCachedServiceCatalogue(serviceSlug);
+    if (!isPublishedServiceCatalogue(row) || row.serviceSlug !== serviceSlug) return null;
+    return { pricing: row.pricing, addons: row.addons };
+  } catch {
+    return null;
+  }
 }
 
 export async function loadPublishedWebCatalogue() {

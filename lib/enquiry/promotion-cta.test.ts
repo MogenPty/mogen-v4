@@ -5,7 +5,7 @@ import {
   getPromotionBySlug,
   getPublicPromotions,
   isPromotionExpired,
-} from "@/data/promotions";
+} from "@/lib/__fixtures__/legacy-promotions";
 import { ATTRIBUTION_KEYS, buildEnquiryHref } from "./enquiry";
 import {
   parseEnquiryContext,

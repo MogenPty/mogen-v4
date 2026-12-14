@@ -13,6 +13,11 @@ vi.mock("@/lib/catalogue/promotions-server", () => ({
 }));
 vi.mock("@/lib/catalogue/server", () => ({
   databaseCatalogueEnabled: () => true,
+  loadPublishedWebCatalogue: async () => [
+    { id: "sprout", name: "Sprout" },
+    { id: "seedling", name: "Seedling" },
+  ],
+  loadPublishedServiceCatalogue: async () => null,
   loadPublicWebPriceOptions: async () => [
     { id: "monthly", packageId: "sprout", billingMode: "managed_monthly", amountCents: 1000 },
     { id: "annual", packageId: "sprout", billingMode: "managed_annual", amountCents: 10000 },

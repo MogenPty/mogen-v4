@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { getPackage } from "@/data/packages";
-import { formatPromotionPrice, type PromotionPricePoint } from "@/data/promotions";
+import { formatPromotionPrice } from "@/lib/catalogue/promotion-format";
+import type { PromotionPricePoint } from "@/lib/catalogue/promotion-types";
 import { SERVICES } from "@/data/services";
 import type { MailProvider } from "@/lib/mail/mail-provider";
 import type { MailResult, MailMessage as Message } from "@/lib/mail/mail-types";

@@ -6,10 +6,10 @@ import {
   buildEnquiryHref,
   type EnquiryAttribution,
 } from "@/lib/enquiry/enquiry";
-import { Pricing } from "@/data/services";
+import type { ServicePricing } from "@/lib/catalogue/service-types";
 
 interface Props {
-  pricing: Pricing[];
+  pricing: ServicePricing[];
   /**
    * Attribution carried from the service page URL (utm_* only).
    * Forwarded into enquiry CTAs via the shared helper —

@@ -16,9 +16,8 @@
  *   navigation (`/promotions`, `/promotions/<slug>`) stays clean.
  */
 
-// Promotion slug from the central promotion data (`data/promotions.ts`).
-// Referenced here (not re-declared as a new slug) so the campaign
-// destination always points at the canonical promotion.
+// Campaign slug for the database-managed promotion targeted by this UTM link.
+// Promotion publication and content are resolved from Neon at request time.
 export const MOGEN_PROMOTION_SLUG = "mogen-sprout-first-100";
 
 /** Campaign destination derived from the central promotion slug. */

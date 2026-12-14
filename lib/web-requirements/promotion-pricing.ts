@@ -1,7 +1,7 @@
 import {
   formatPromotionPrice,
-  type Promotion,
-} from "@/data/promotions";
+} from "@/lib/catalogue/promotion-format";
+import type { Promotion } from "@/lib/catalogue/promotion-types";
 import type { WebsiteRecommendation } from "./recommendation";
 
 /**
@@ -9,8 +9,8 @@ import type { WebsiteRecommendation } from "./recommendation";
  * questionnaire.
  *
  * When an active promotion targets the recommended package, the panel
- * shows the promotion's own price points (from `data/promotions.ts` —
- * never invented) instead of the standard managed/once-off figures.
+ * shows the promotion's own price points from the database projection —
+ * never invented — instead of the standard managed/once-off figures.
  * Eligibility, allocation caps and durations are confirmed by Mogen on
  * enquiry; the questionnaire only displays what the promotion data
  * states.

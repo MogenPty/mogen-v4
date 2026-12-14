@@ -9,3 +9,7 @@
 - [ ] Confirm promotion and package presentation against the approved commercial model before release.
 ## Done when
 The homepage gives a first-time visitor a clear offer, relevant work examples, a low-pressure next step, and useful routes to continue, with all prices and claims supported by current approved data.
+
+## Production review — 2026-12-14
+
+The homepage refresh shipped in production deployment `17f4d1c` on 2026-12-13. A live review confirmed the hero, illustrative people-focused image, assessment and primary CTA, portfolio examples, process section, service cards, articles and final enquiry action are present. However, the page currently renders an `ACTIVE OFFER` Seedling card at R300/month while the production database has no active promotions. The price/offer verification criterion is therefore not met; keep this task In Progress until the stale promotion is resolved and desktop/mobile review is complete.

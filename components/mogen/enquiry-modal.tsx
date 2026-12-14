@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Script from "next/script";
-import { formatPromotionPrice } from "@/data/promotions";
+import { formatPromotionPrice } from "@/lib/catalogue/promotion-format";
 import { SERVICES } from "@/data/services";
 import { getPackage } from "@/data/packages";
 import type { BillingMode } from "@/lib/catalogue/commercial";
@@ -27,7 +27,7 @@ const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
 export type EnquiryContext =
   | { type: "general" }
   | { type: "service"; serviceSlug: string }
-  | { type: "promotion"; promotion: import("@/data/promotions").Promotion }
+  | { type: "promotion"; promotion: import("@/lib/catalogue/promotion-types").Promotion }
   | { type: "package"; packageId: string };
 
 export interface EnquiryPaymentOption {

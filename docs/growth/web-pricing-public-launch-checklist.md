@@ -1,5 +1,7 @@
 # Mogen Web Development pricing / acquisition funnel launch checklist
 
+> **Current state (2026-12-13):** This checklist describes the earlier opt-in cutover. Public pricing and promotions now use Neon by default and have no static fallback. `MOGEN_CATALOGUE_SOURCE` is the current variable; unset or unknown values resolve to `database`.
+
 **Status: Production price rows verified; conflicting database discount campaigns archived 13 December 2026. Updated catalogue copy is ready for production deployment.**
 
 > **Commercial update — 13 December 2026:** The owner has authorised production prices with no setup fee; Managed Annual and Self-Hosted each equal 12 × Managed Monthly; Managed plans have a 12-month initial term. Managed includes web hosting, email hosting, support and maintenance during that first year at no extra charge. Self-Hosted is 50% upfront and 50% on delivery, with one month of maintenance and three months of support; the customer arranges hosting and email. Do not show monetary provider “worth” values. Post-term monthly managed pricing and detailed support/maintenance packages are deferred for later approval.

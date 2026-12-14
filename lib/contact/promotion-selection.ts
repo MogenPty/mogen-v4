@@ -1,4 +1,4 @@
-import type { PromotionPricePoint } from "@/data/promotions";
+import type { PromotionPricePoint } from "@/lib/catalogue/promotion-types";
 
 export interface ContactPromotionChoice {
   slug: string;

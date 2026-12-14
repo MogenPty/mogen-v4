@@ -10,7 +10,7 @@ import { SERVICES } from "@/data/services";
 import { siteConfig } from "@/data/site";
 import { CONTACT_SERVICES } from "@/lib/contact/contact-service";
 import type { EnquiryAttribution } from "@/lib/enquiry/enquiry";
-import { formatPromotionPrice } from "@/data/promotions";
+import { formatPromotionPrice } from "@/lib/catalogue/promotion-format";
 import {
   resolvePromotionForOption,
   type ContactPromotionChoice,

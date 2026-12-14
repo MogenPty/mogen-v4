@@ -1,5 +1,7 @@
 # Drizzle/Neon Web Package Rollout
 
+> **Current state (2026-12-13):** The opt-in rollout described below is historical. Public web prices, promotions, SEO, Digital Marketing, and Business Documentation catalogues now use Neon with no static fallback. Use `MOGEN_CATALOGUE_SOURCE=database`; unset or unknown values also resolve to database. Non-web catalogues are defined in `drizzle/0013_service_catalogue.sql`.
+
 Status: Database schema and seed migration prepared. Seven packages are DRAFT until their scopes, pricing and billing are approved; the present public site must not show these as purchasable offers automatically.
 
 ## Implementation

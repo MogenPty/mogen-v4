@@ -1,5 +1,7 @@
 # Database environment safety
 
+> **Superseded rollout note:** Public pricing and promotion data now always use Neon. `MOGEN_CATALOGUE_SOURCE` defaults to `database`; missing or unknown values also resolve to the database. The former `MOGEN_WEB_CATALOGUE_SOURCE` opt-in is obsolete.
+
 Mogen uses separate Neon development and production targets. Database selection must be explicit and fail closed.
 
 ## Files

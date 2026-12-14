@@ -1,15 +1,15 @@
 "use server";
 
-import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { getCatalogueDb } from "@/db/client";
-import { webPackages, webPackagePrices, webPromotions, webPromotionPrices } from "@/db/schema";
+import { serviceCatalogue, webPackages, webPackagePrices, webPromotions, webPromotionPrices } from "@/db/schema";
 import { requireCatalogueAdmin } from "./access";
 import { isPublicWebPrice, validPromotionTarget, applyDiscountCents, type WebPriceOption, type WebPromotionTarget } from "@/lib/catalogue/commercial";
 import { projectPromotion } from "@/lib/catalogue/promotion-projection";
-import { WEB_CATALOGUE_CACHE_TAGS } from "@/lib/catalogue/server";
+import { refreshCatalogueCache } from "@/lib/admin/catalogue-cache";
+import { parseServiceCatalogueForm } from "@/lib/admin/service-catalogue-editor";
 
 const id = z.string().trim().min(1).max(120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 const text = z.string().trim().max(3000);
@@ -26,20 +26,24 @@ function validDate(input: string) {
   if (input && (!value || Number.isNaN(value.getTime()))) throw new Error("Enter a valid date/time.");
   return value;
 }
-function refresh(changedPromotionPaths: string[] = []) {
-  updateTag(WEB_CATALOGUE_CACHE_TAGS.packages);
-  updateTag(WEB_CATALOGUE_CACHE_TAGS.prices);
-  updateTag(WEB_CATALOGUE_CACHE_TAGS.promotions);
-  revalidatePath("/");
-  revalidatePath("/pricing");
-  revalidatePath("/services/web-development");
-  revalidatePath("/locations/[slug]", "page");
-  revalidatePath("/promotions");
-  revalidatePath("/promotions/[slug]", "page");
-  revalidatePath("/sitemap.xml");
-  for (const path of changedPromotionPaths) revalidatePath(path);
-  revalidatePath("/admin/packages");
-  revalidatePath("/admin/promotions");
+const refresh = refreshCatalogueCache;
+
+/** Update package prices and add-ons for a non-web service page. */
+export async function updateServiceCatalogueAction(data: FormData) {
+  await requireCatalogueAdmin();
+  const parsed = parseServiceCatalogueForm(data);
+  const db = getCatalogueDb();
+  const [existing] = await db.select().from(serviceCatalogue)
+    .where(eq(serviceCatalogue.serviceSlug, parsed.serviceSlug)).limit(1);
+  if (!existing) throw new Error("Service catalogue not found.");
+  await db.update(serviceCatalogue).set({
+    pricing: parsed.pricing,
+    addons: parsed.addons,
+    status: parsed.status,
+    updatedAt: new Date(),
+  }).where(eq(serviceCatalogue.serviceSlug, parsed.serviceSlug));
+  refresh();
+  redirect(`/admin/services/${parsed.serviceSlug}?saved=1`);
 }
 
 /** Create an unpublished tier. A unique stage and slug are required. */

@@ -20,10 +20,11 @@ import WebCatalogueFinder from "@/components/mogen/web-catalogue-finder";
 import WebCataloguePricing from "@/components/mogen/web-catalogue-pricing";
 import type { PublicWebPriceChoice } from "@/components/mogen/web-price-options";
 import { getPackage } from "@/data/packages";
-import type { Promotion } from "@/data/promotions";
+import type { Promotion } from "@/lib/catalogue/promotion-types";
 import { getService, SERVICES } from "@/data/services";
 import type { ArticleSummary } from "@/lib/articles/types";
 import type { CatalogueWebPackage } from "@/lib/catalogue/location-offer";
+import type { ServiceAddon, ServicePricing as ServicePricingItem } from "@/lib/catalogue/service-types";
 import {
   type EnquiryAttribution,
   withAttribution,
@@ -64,6 +65,7 @@ interface Props {
   activePromotions?: Promotion[];
   webPackages?: CatalogueWebPackage[] | null;
   webPrices?: PublicWebPriceChoice[];
+  serviceCatalogue?: { pricing: ServicePricingItem[]; addons: ServiceAddon[] } | null;
 }
 
 export default function ServiceDetail({
@@ -75,6 +77,7 @@ export default function ServiceDetail({
   activePromotions,
   webPackages,
   webPrices,
+  serviceCatalogue,
 }: Readonly<Props>) {
   const [enquiry, setEnquiry] = useState<{
     context: EnquiryContext;
@@ -239,8 +242,7 @@ export default function ServiceDetail({
         )}
 
         {/* PRICING */}
-        {((webPackages !== null && webPackages !== undefined) ||
-          service.pricing) && (
+        {(serviceSlug === "web-development" || serviceCatalogue !== undefined) && (
           <BlueprintGrid id={"pricing"} className="bg-bone py-20 lg:py-28">
             <div className="mx-auto max-w-[1600px] px-6 lg:px-10">
               <SectionLabel
@@ -270,20 +272,18 @@ export default function ServiceDetail({
                 />
               ) : serviceSlug === "web-development" ? (
                 <UnavailableService serviceType={serviceSlug} />
-              ) : serviceSlug !== "web-development" && service.pricing ? (
-                <ServicePricing
-                  pricing={service.pricing}
-                  attribution={attribution}
-                  onEnquire={openPackageEnquiry}
-                />
+              ) : serviceCatalogue?.pricing.length ? (
+                <ServicePricing pricing={serviceCatalogue.pricing} attribution={attribution} onEnquire={openPackageEnquiry} />
+              ) : serviceSlug !== "web-development" ? (
+                <UnavailableService serviceType={serviceSlug} />
               ) : null}
             </div>
           </BlueprintGrid>
         )}
 
         {/* ADD-ONS */}
-        {service.addons &&
-          service.addons.length > 0 &&
+        {serviceCatalogue?.addons &&
+          serviceCatalogue.addons.length > 0 &&
           (serviceSlug !== "web-development" || webPackages === null) && (
             <BlueprintGrid className="bg-secondary py-20">
               <div className="mx-auto max-w-[1600px] px-6 lg:px-10">
@@ -292,7 +292,7 @@ export default function ServiceDetail({
                   title="Add-ons"
                 />
                 <div className="grid grid-cols-1 gap-px bg-ink/10 sm:grid-cols-2 lg:grid-cols-4">
-                  {service.addons.map((a) => (
+                  {serviceCatalogue.addons.map((a) => (
                     <div key={a.name} className="bg-bone p-6">
                       <div className="flex items-baseline justify-between gap-2">
                         <h3 className="font-display text-lg font-black text-ink">
@@ -316,7 +316,7 @@ export default function ServiceDetail({
             Phase 3 relocation: the audit experience moved here from the
             homepage. Scan, report, package selection, lead capture and
             email delivery are unchanged. */}
-        {serviceSlug === "seo" && <GrowthAudit numbering={numbering++} />}
+        {serviceSlug === "seo" && <GrowthAudit numbering={numbering++} seoPackages={serviceCatalogue?.pricing} />}
 
         {/* WEBSITE QUESTIONNAIRE — Web Development service only,
             immediately after Add-Ons (mirroring the audit above). The

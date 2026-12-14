@@ -7,7 +7,7 @@ interface Props {
 
 export default function WhatMogenDoes({ numbering = 1 }: Readonly<Props>) {
   return (
-    <BlueprintGrid id={"what-mogen-does"} className="bg-bone py-24 lg:py-32">
+    <BlueprintGrid id={"what-mogen-does"} className="bg-bone pt-24 pb-12 lg:pt-32 lg:pb-16">
       <div className="mx-auto max-w-[1600px] px-6 lg:px-10">
         <SectionLabel
           index={`// ${formatNumber(numbering)} — About`}

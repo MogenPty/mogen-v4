@@ -23,6 +23,9 @@ export function getFeaturedPricePoint(promotion: Promotion) {
 
 export function getEffectiveStatus(promotion: Promotion, today = new Date().toISOString().slice(0, 10)): PromotionStatus {
   if (promotion.status === "draft" || promotion.status === "archived" || promotion.status === "expired") return promotion.status;
+  // The DB projection evaluates timestamp-precision start/end instants. Do
+  // not re-evaluate its result using the lossy date-only fields below.
+  if (promotion.source === "database") return promotion.status;
   const start = promotion.startDate;
   const end = promotion.endDate;
   if (end && today > end) return "expired";
@@ -39,6 +42,15 @@ export function getPromotionStatusLabel(status: PromotionStatus): string {
     case "archived": return "Archived";
     case "draft": return "Draft";
   }
+}
+
+export function todayISO(now = new Date()): string {
+  return now.toISOString().slice(0, 10);
+}
+
+/** Public promotion discovery is explicitly featured only; there is no static campaign fallback. */
+export function isFallbackFeaturingEnabled(): boolean {
+  return false;
 }
 
 export function orderPublicPromotions<T extends Promotion>(promotions: T[]): T[] {

@@ -45,7 +45,6 @@ export default function JsonLd() {
         image: `${siteConfig.url}${siteConfig.ogImage}`,
         email: siteConfig.email,
         telephone: siteConfig.telephone,
-        priceRange: siteConfig.priceRange,
         parentOrganization: { "@id": organizationId },
         address: {
           "@type": "PostalAddress",
