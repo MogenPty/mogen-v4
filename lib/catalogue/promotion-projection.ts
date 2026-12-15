@@ -1,4 +1,4 @@
-import type { Promotion, PromotionFaq, PromotionImage, PromotionStep } from "@/data/promotions";
+import type { Promotion, PromotionFaq, PromotionImage, PromotionStep } from "./promotion-types";
 import { applyDiscountCents, validPromotionTarget, type WebPriceOption, type WebPromotionTarget } from "./commercial";
 
 export interface CampaignRow {

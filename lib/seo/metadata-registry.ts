@@ -1,7 +1,6 @@
 import { getAllArticles } from "@/lib/articles/loader";
 import { getTagArchives } from "@/lib/articles/tags";
 import { LOCATION_DETAILS, LOCATION_SLUGS } from "@/data/locations";
-import { getPublicPromotions } from "@/data/promotions";
 import { SERVICES } from "@/data/services";
 
 /**
@@ -223,17 +222,8 @@ export function buildRouteInventory(): RouteRecord[] {
     });
   }
 
-  for (const promo of getPublicPromotions()) {
-    routes.push({
-      path: `/promotions/${promo.slug}`,
-      kind: "promotion",
-      title: `${promo.name}${TITLE_SUFFIX}`,
-      description: promo.shortDescription,
-      indexable: true,
-      exception:
-        "Promotion names are short by nature; the offer detail lives in the description.",
-    });
-  }
+  // Promotion detail routes are database-managed and are validated by the
+  // live route, not included in this static metadata inventory.
 
   // Tag archives: thin (single-article) archives are noindex by page logic
   // (app/articles/tag/[tag]/page.tsx) and excluded from compliance here.

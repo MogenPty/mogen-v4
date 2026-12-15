@@ -103,7 +103,7 @@ describe("conditional detail fields", () => {
     expect(message.length).toBeGreaterThan(10);
   });
 
-  it("includes the billing price in the enquiry message", () => {
+  it("does not put duplicated static prices into the enquiry message", () => {
     const onceOffReq: WebsiteRequirements = {
       ...DEFAULT_REQUIREMENTS,
       runPreference: "once-off",
@@ -111,16 +111,16 @@ describe("conditional detail fields", () => {
     };
     const onceOff = recommendPackage(onceOffReq);
     expect(buildWebsiteEnquiryMessage(onceOffReq, onceOff)).toContain(
-      "(from R3,999 once-off)",
+      "suggested Sprout — to be confirmed by Mogen",
     );
     const managedReq: WebsiteRequirements = {
       ...DEFAULT_REQUIREMENTS,
       runPreference: "managed",
     };
     const managed = recommendPackage(managedReq);
-    expect(buildWebsiteEnquiryMessage(managedReq, managed)).toContain(
-      "(R1,200 setup + R399/pm)",
-    );
+    const message = buildWebsiteEnquiryMessage(managedReq, managed);
+    expect(message).toContain("suggested Sprout — to be confirmed by Mogen");
+    expect(message).not.toMatch(/R\s?\d/);
   });
 
   it("omits empty conditional details from the message", () => {

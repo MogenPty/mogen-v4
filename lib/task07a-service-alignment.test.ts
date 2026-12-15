@@ -1,7 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { getPromotionBySlug } from "@/data/promotions";
 import { getService, SERVICES } from "@/data/services";
 import { CONTACT_SERVICES } from "@/lib/contact/contact-service";
 import { buildEnquiryHref } from "@/lib/enquiry/enquiry";
@@ -14,9 +13,8 @@ function readSource(relativePath: string): string {
  * Task 7A — Service & Pricing Alignment.
  *
  * Guards the aligned catalogue: four current services in canonical order,
- * pricing consumed from the single source (data/services.ts), enquiry
- * routing unchanged, and promotion pricing kept separate from normal
- * service pricing. Does not assert SEO/metadata strategy (Task 08).
+ * Web Development pricing consumed from the published database catalogue,
+ * enquiry routing unchanged, and no static website price fallback.
  */
 describe("task 7A — current service catalogue", () => {
   it("exposes exactly the four current services in canonical order", () => {
@@ -70,49 +68,13 @@ describe("task 7A — current service catalogue", () => {
 });
 
 describe("task 7A — web development packages", () => {
-  it("uses the current Seed/Sprout/Vegetative structure and pricing", () => {
-    const web = getService("web-development")!;
-    expect(web.pricing?.map((p) => p.name)).toEqual([
-      "Seed",
-      "Sprout",
-      "Vegetative",
-    ]);
-    const byName = Object.fromEntries(web.pricing!.map((p) => [p.name, p]));
-    expect(byName["Seed"].price).toBe("R199");
-    expect(byName["Sprout"].price).toBe("R399");
-    expect(byName["Vegetative"].price).toBe("R1,500");
-    expect(web.pricing?.map((p) => p.packageId)).toEqual([
-      "seed",
-      "sprout",
-      "vegetative",
-    ]);
-  });
-
-  it("aligns Seed/Sprout benefits with their promotions without promo pricing", () => {
-    const web = getService("web-development")!;
-    const byName = Object.fromEntries(web.pricing!.map((p) => [p.name, p]));
-    for (const item of getPromotionBySlug("mogen-seed-r99")!.included!) {
-      expect(byName["Seed"].features).toContain(item);
-    }
-    for (const item of getPromotionBySlug("mogen-sprout-first-100")!
-      .included!) {
-      expect(byName["Sprout"].features).toContain(item);
-    }
-  });
-
-  it("uses normal (regular) costs in packages, never promotional pricing", () => {
-    const allText = SERVICES.flatMap((s) => [
-      ...(s.pricing ?? []).map((p) => p.price),
-      ...(s.pricing ?? []).flatMap((p) => p.features),
-    ]).join(" ");
-    // Promotional values stay promotion-specific.
-    for (const promoPrice of ["R900", "R299/month"]) {
-      expect(allText).not.toContain(promoPrice);
-    }
-    // Normal costs from the promotions are the package source of truth.
-    expect(allText).toContain("R199");
-    expect(allText).toContain("R1,200");
-    expect(allText).toContain("R399");
+  it("does not retain a static website price fallback", () => {
+    const service = getService("web-development");
+    expect(service).toBeDefined();
+    expect(Object.hasOwn(service!, "pricing")).toBe(false);
+    const detail = readSource("components/mogen/service-detail.tsx");
+    expect(detail).toContain("WebCataloguePricing packages={webPackages}");
+    expect(detail).toContain("Website package pricing is temporarily unavailable");
   });
 });
 
@@ -195,19 +157,9 @@ describe("task 7A — service consumers stay consistent", () => {
 });
 
 describe("task 7A — promotion/service separation", () => {
-  it("keeps Sprout promotion pricing authoritative and separate", () => {
-    const sprout = getPromotionBySlug("mogen-sprout-first-100")!;
-    expect(sprout.relatedService).toBe("web-development");
-    const byLabel = Object.fromEntries(sprout.pricing.map((p) => [p.label, p]));
-    expect(byLabel["Setup fee"].promotional).toBe("R900");
-    expect(byLabel["Setup fee"].regular).toBe("R1,200");
-    expect(byLabel["Monthly subscription"].promotional).toBe("R299/month");
-    expect(byLabel["Monthly subscription"].regular).toBe("R399/month");
-  });
-
-  it("keeps Seed promotion pricing authoritative and separate", () => {
-    const seed = getPromotionBySlug("mogen-seed-r99")!;
-    expect(seed.pricing[0].regular).toBe("R199");
-    expect(seed.pricing[0].promotional).toBe("R99");
+  it("does not expose retired static campaigns as public fallbacks", () => {
+    const promotion = readSource("components/mogen/promotion.tsx");
+    expect(promotion).toContain("const promo = promotionProp");
+    expect(promotion).not.toContain("getFeaturedPromotion()");
   });
 });

@@ -15,8 +15,8 @@ import ServiceFAQ from "@/components/mogen/service-faq";
 import {
   getEffectiveStatus,
   needsCadenceSuffix,
-  type Promotion,
-} from "@/data/promotions";
+} from "@/lib/catalogue/promotion-format";
+import type { Promotion } from "@/lib/catalogue/promotion-types";
 import { siteConfig } from "@/data/site";
 import { loadFeaturedPromotion, loadPromotionBySlug } from "@/lib/catalogue/promotions-server";
 import { formatPromotionInstant } from "@/lib/catalogue/promotion-display";

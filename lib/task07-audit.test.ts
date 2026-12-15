@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { getPromotionBySlug } from "@/data/promotions";
+import { getPromotionBySlug } from "@/lib/__fixtures__/legacy-promotions";
 import { buildEnquiryHref } from "@/lib/enquiry/enquiry";
 
 function readSource(relativePath: string): string {

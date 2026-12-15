@@ -12,8 +12,8 @@
  * This registry is resolution-only: it maps identifiers so enquiry URLs
  * can carry the minimum context (`package=sprout`,
  * `promotion=mogen-sprout-first-100`) and the application infers the rest.
- * Package pricing/display lives with the service data and promotion data —
- * nothing is duplicated here.
+ * Published Web Development names, scope and prices live in NeonDB.
+ * This registry supplies stable enquiry labels for older synchronous callers.
  *
  * Identifiers follow the Task 7A vocabulary (`seed`, `sprout`,
  * `vegetative`, `ignition`). Unknown `package=` values resolve to

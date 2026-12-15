@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { getPosts, getRegularPosts, toArticleSummary } from "@/data/blog";
-import { loadFeaturedPromotion } from "@/lib/catalogue/promotions-server";
+import { loadActivePromotions } from "@/lib/catalogue/promotions-server";
 import { loadPublishedWebCatalogue, loadPublicWebPriceOptions } from "@/lib/catalogue/server";
+import { getPackagePromotionPrice } from "@/lib/catalogue/package-promotions";
 import { parseEnquiryAttribution } from "@/lib/enquiry/enquiry";
 import { pageMetadata } from "@/lib/seo";
 import { STATIC_META } from "@/lib/seo/metadata-registry";
@@ -46,11 +47,12 @@ const packageCurrency = new Intl.NumberFormat("en-ZA", {
 });
 
 export default async function Home({ searchParams }: Readonly<HomeProps>) {
-  const [promotion, webPackages, priceRows] = await Promise.all([
-    loadFeaturedPromotion(),
+  const [activePromotions, webPackages, priceRows] = await Promise.all([
+    loadActivePromotions(),
     loadPublishedWebCatalogue(),
     loadPublicWebPriceOptions(),
   ]);
+  const promotion = activePromotions.find((item) => item.isFeatured);
 
   // Carry allowlisted attribution (utm_*) from the homepage URL into CTAs.
   const attribution = parseEnquiryAttribution((await searchParams) ?? {});
@@ -85,6 +87,7 @@ export default async function Home({ searchParams }: Readonly<HomeProps>) {
         : lowestPrice.billingMode === "managed_annual" ? "annually" : "once-off",
       setupFee: lowestPrice.setupFeeCents ? packageCurrency.format(lowestPrice.setupFeeCents / 100) : undefined,
       minimumMonths: lowestPrice.minimumMonths,
+      promotion: getPackagePromotionPrice(pkg.id, lowestPrice.id, activePromotions)?.price,
     };
 
     return {
@@ -130,6 +133,7 @@ export default async function Home({ searchParams }: Readonly<HomeProps>) {
         <HomepageOffers
           packages={webPackages === null ? null : packagesForGrid}
           prices={webPrices}
+          promotions={activePromotions}
           attribution={attribution}
         />
         <Portfolio numbering={4} ctaHref="/services/web-development#assessment" ctaText="Get a website recommendation →" />

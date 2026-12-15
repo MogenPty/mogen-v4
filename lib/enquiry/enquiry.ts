@@ -1,5 +1,5 @@
 import { getPackage, type ServicePackage } from "@/data/packages";
-import { getPromotionBySlug, type Promotion } from "@/data/promotions";
+import type { Promotion } from "@/lib/catalogue/promotion-types";
 import { getService } from "@/data/services";
 
 /**
@@ -8,9 +8,8 @@ import { getService } from "@/data/services";
  * Two categories of URL information are kept distinct:
  *
  * - Business context (`service`, `package`, `promotion`) tells Mogen what the
- *   visitor is enquiring about. Only the most specific identifier needs to
- *   travel in the URL — promotion implies its package and service, and a
- *   package implies its service (see `data/packages.ts`).
+ *   visitor is enquiring about. Package identifiers infer their service;
+ *   promotion slugs are validated against the database by the server.
  * - Marketing attribution (`utm_*`) tells analytics where the visitor
  *   came from. Attribution is tracking metadata — never customer-facing
  *   copy and never personal information.
@@ -155,17 +154,17 @@ export function resolveEnquiryPackage(
 }
 
 /**
- * Resolve a promotion slug (e.g. `mogen-sprout-first-100`) through the
- * central promotion data. Status is deliberately NOT checked here: a
- * scheduled (not yet active) promotion still contextualises an enquiry;
- * activation/expiry remains controlled by the promotion system.
+ * Promotion slugs are only resolved by server-side database loaders. This
+ * synchronous helper intentionally returns no result so a stale URL cannot
+ * revive a retired/static campaign.
  */
 export function resolveEnquiryPromotion(
   slug: string | undefined,
 ): Promotion | undefined {
-  const cleaned = clean(slug);
-  if (!cleaned) return undefined;
-  return getPromotionBySlug(cleaned);
+  // Promotion records are resolved by the server-side database catalogue.
+  // This synchronous URL parser must never substitute a static campaign.
+  void slug;
+  return undefined;
 }
 
 /**
@@ -231,12 +230,10 @@ export interface ResolvedEnquiry {
 /**
  * Resolve a parsed context into package/service/promotion data + form defaults.
  *
- * The canonical chain is promotion → package → service, resolved centrally
- * so CTAs only carry the most specific identifier:
+ * This synchronous URL resolver trusts published package identity for the
+ * package → service chain. Promotion slugs are not resolved here; the
+ * server-side contact route validates them against the database:
  *
- * - The promotion's `relatedPackage` is the source of truth for the
- *   promotion: a contradictory explicit package is adjusted to the
- *   promotion's package with a non-blocking notice.
  * - A resolved package infers its service: `package=sprout` resolves to
  *   Web Development, `package=ignition` to SEO. A contradictory explicit
  *   service is adjusted to the package's service with a non-blocking
@@ -364,9 +361,9 @@ export interface BuildEnquiryHrefInput {
  * Uses URLSearchParams (correct encoding), omits undefined/empty
  * values, and never embeds business data beyond the identifiers.
  *
- * Pass the most specific identifier available — the Contact layer
- * resolves the complete context (`promotion` implies its package and
- * service; `package` implies its service).
+ * Pass package/service context when known. Promotion slugs are carried as
+ * claims and must be validated against the database before the Contact page
+ * preselects a promoted package or price.
  */
 export function buildEnquiryHref(input: BuildEnquiryHrefInput): string {
   const existing = input.existingSearchParams

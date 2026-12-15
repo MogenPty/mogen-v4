@@ -1,11 +1,12 @@
 "use client";
 
 import { getService } from "@/data/services";
-import type { Promotion } from "@/data/promotions";
+import type { Promotion } from "@/lib/catalogue/promotion-types";
 import type { EnquiryAttribution } from "@/lib/enquiry/enquiry";
 import { useConversionCta } from "@/lib/conversion/use-conversion-cta";
 import { DEFAULT_HERO_SERVICE_SLUG, heroMicrocopy } from "@/lib/hero";
 import Image from "next/image";
+import Link from "next/link";
 import MagneticButton from "./magnet-button";
 
 interface HeroProps {
@@ -90,12 +91,12 @@ export default function Hero({
             >
               {cta.label}
             </MagneticButton>
-            <a
+            <Link
               href="/services/web-development#assessment"
               className="inline-flex min-h-12 items-center justify-center border border-ink/20 px-5 py-3 text-sm font-semibold text-ink transition-colors hover:border-catalyst hover:text-catalyst"
             >
               Get a website recommendation
-            </a>
+            </Link>
           </div>
           <p className="mt-4 text-sm leading-relaxed text-ink/70">
             {heroMicrocopy(service.slug)}

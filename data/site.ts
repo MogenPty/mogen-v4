@@ -64,7 +64,6 @@ export const siteConfig = {
       handle: "MogenPty",
     },
   ],
-  priceRange: "R99 - R32000",
   // Address — only city/region/country verified, no street invented
   address: {
     addressLocality: "Maboloka",

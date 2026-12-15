@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getFeaturedPromotion, type Promotion } from "@/data/promotions";
+import { getFeaturedPromotion, type Promotion } from "@/lib/__fixtures__/legacy-promotions";
 import { getConversionBarSettings } from "@/data/services";
 import {
   buildConversionCta,

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { Promotion } from "@/lib/catalogue/promotion-types";
 import {
   ATTRIBUTION_KEYS,
   buildEnquiryHref,
@@ -10,6 +11,26 @@ import {
   resolveEnquiryPromotion,
   resolveEnquiryService,
 } from "./enquiry";
+
+const databasePromotionFixture: Promotion = {
+  id: "campaign-1",
+  slug: "campaign-1",
+  source: "database",
+  name: "Sample offer",
+  shortDescription: "A test offer.",
+  description: "A test offer from a database-shaped fixture.",
+  status: "active",
+  isFeatured: true,
+  sortOrder: 1,
+  pricing: [{ label: "Monthly subscription", regular: "R199", promotional: "R149", cadence: "/month" }],
+  eligibility: [],
+  terms: [],
+  images: [],
+  cta: { label: "Enquire", href: "/contact" },
+  relatedService: "web-development",
+  relatedPackage: "sprout",
+  promoDurationMonths: 3,
+};
 
 describe("parseEnquiryContext", () => {
   it("parses service + promotion + attribution from a record", () => {
@@ -93,14 +114,8 @@ describe("resolveEnquiryService", () => {
 });
 
 describe("resolveEnquiryPromotion", () => {
-  it("resolves the Sprout promotion by slug", () => {
-    const promotion = resolveEnquiryPromotion("mogen-sprout-first-100");
-    expect(promotion?.name).toBe("Mogen Sprout Website");
-  });
-
-  it("resolves a scheduled promotion (status does not gate context)", () => {
-    // Sprout starts 1 Oct 2026 — still resolvable as enquiry context.
-    expect(resolveEnquiryPromotion("mogen-sprout-first-100")).toBeDefined();
+  it("does not resolve a promotion without a server-side database lookup", () => {
+    expect(resolveEnquiryPromotion("mogen-sprout-first-100")).toBeUndefined();
   });
 
   it("returns undefined for invalid, empty or missing slugs without throwing", () => {
@@ -111,15 +126,15 @@ describe("resolveEnquiryPromotion", () => {
 });
 
 describe("resolveEnquiryDetails", () => {
-  it("resolves service + promotion simultaneously", () => {
+  it("keeps explicit service context while ignoring an unverified promotion slug", () => {
     const details = resolveEnquiryDetails({
       service: "web-development",
       promotion: "mogen-sprout-first-100",
     });
     expect(details.service?.name).toBe("Web Development");
     expect(details.serviceName).toBe("Web Development");
-    expect(details.promotion?.name).toBe("Mogen Sprout Website");
-    expect(details.message).toContain("Mogen Sprout Website");
+    expect(details.promotion).toBeUndefined();
+    expect(details.message).toBeUndefined();
   });
 
   it("leaves the service empty for a direct /contact visit", () => {
@@ -151,38 +166,38 @@ describe("resolveEnquiryDetails", () => {
     expect(details.serviceAdjusted).toBe(false);
   });
 
-  it("resolves the promotion's associated service when no service is given", () => {
+  it("does not infer a service from an unverified promotion slug", () => {
     const details = resolveEnquiryDetails({
       promotion: "mogen-sprout-first-100",
     });
-    expect(details.promotion?.name).toBe("Mogen Sprout Website");
-    expect(details.serviceName).toBe("Web Development");
+    expect(details.promotion).toBeUndefined();
+    expect(details.serviceName).toBeUndefined();
     expect(details.serviceAdjusted).toBe(false);
     expect(details.serviceNotice).toBeUndefined();
-    expect(details.message).toContain("Mogen Sprout Website");
+    expect(details.message).toBeUndefined();
   });
 
-  it("keeps a valid promotion + service combination untouched", () => {
+  it("keeps explicit service context when an unverified promotion is present", () => {
     const details = resolveEnquiryDetails({
       service: "web-development",
       promotion: "mogen-sprout-first-100",
     });
     expect(details.serviceName).toBe("Web Development");
-    expect(details.promotion?.name).toBe("Mogen Sprout Website");
+    expect(details.promotion).toBeUndefined();
     expect(details.serviceAdjusted).toBe(false);
     expect(details.serviceNotice).toBeUndefined();
-    expect(details.message).toContain("Mogen Sprout Website");
+    expect(details.message).toBeUndefined();
   });
 
-  it("adjusts a contradictory service to the promotion's service with a notice", () => {
+  it("does not let an unverified promotion override an explicit service", () => {
     const details = resolveEnquiryDetails({
       service: "seo",
       promotion: "mogen-sprout-first-100",
     });
-    expect(details.promotion?.name).toBe("Mogen Sprout Website");
-    expect(details.serviceName).toBe("Web Development");
-    expect(details.serviceAdjusted).toBe(true);
-    expect(details.serviceNotice).toContain("Web Development");
+    expect(details.promotion).toBeUndefined();
+    expect(details.serviceName).toBe("SEO");
+    expect(details.serviceAdjusted).toBe(false);
+    expect(details.serviceNotice).toBeUndefined();
   });
 
   it("produces no message when there is no promotion", () => {
@@ -193,15 +208,15 @@ describe("resolveEnquiryDetails", () => {
 });
 
 describe("buildPromotionEnquiryMessage", () => {
-  it("creates an editable starter message from promotion data", () => {
-    const promotion = resolveEnquiryPromotion("mogen-sprout-first-100")!;
-    const message = buildPromotionEnquiryMessage(promotion);
+  it("creates an editable starter message from a validated database promotion", () => {
+    const message = buildPromotionEnquiryMessage(databasePromotionFixture);
+    const promotion = databasePromotionFixture;
     expect(message).toContain(promotion.name);
     expect(message.length).toBeGreaterThan(0);
   });
 
   it("generates pricing from the promotion data (not hardcoded)", () => {
-    const promotion = resolveEnquiryPromotion("mogen-sprout-first-100")!;
+    const promotion = databasePromotionFixture;
     const message = buildPromotionEnquiryMessage(promotion);
     for (const point of promotion.pricing) {
       if (point.promotional) expect(message).toContain(point.promotional);
@@ -212,7 +227,7 @@ describe("buildPromotionEnquiryMessage", () => {
   });
 
   it("generates a single-price message for single-price promotions", () => {
-    const promotion = resolveEnquiryPromotion("mogen-seed-r99")!;
+    const promotion = { ...databasePromotionFixture, pricing: [databasePromotionFixture.pricing[0]] };
     const message = buildPromotionEnquiryMessage(promotion);
     expect(message).toContain(promotion.name);
     expect(message).toContain(
@@ -221,7 +236,7 @@ describe("buildPromotionEnquiryMessage", () => {
   });
 
   it("stays concise and never includes UTM metadata", () => {
-    const promotion = resolveEnquiryPromotion("mogen-sprout-first-100")!;
+    const promotion = databasePromotionFixture;
     const message = buildPromotionEnquiryMessage(promotion);
     for (const banned of ["utm_", "whatsapp"]) {
       expect(message).not.toContain(banned);

@@ -1,9 +1,9 @@
 import {
   getEffectiveStatus,
   isFallbackFeaturingEnabled,
-  type Promotion,
   todayISO,
-} from "@/data/promotions";
+} from "@/lib/catalogue/promotion-format";
+import type { Promotion } from "@/lib/catalogue/promotion-types";
 import {
   type ConversionBarSettings,
   getConversionBarSettings,

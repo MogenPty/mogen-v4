@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import type { Promotion } from "@/data/promotions";
+import type { Promotion } from "@/lib/__fixtures__/legacy-promotions";
 import { resolveConversion } from "@/lib/conversion/conversion";
 
 function readSource(relativePath: string): string {

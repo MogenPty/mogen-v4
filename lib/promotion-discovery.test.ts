@@ -6,7 +6,7 @@ import {
   getFeaturedPromotion,
   getPromotionBySlug,
   getPublicPromotions,
-} from "@/data/promotions";
+} from "@/lib/__fixtures__/legacy-promotions";
 import { buildEnquiryHref } from "@/lib/enquiry/enquiry";
 
 const SPROUT_LIVE = "2026-10-15";
@@ -93,21 +93,28 @@ describe("promotion discovery — featured promotion", () => {
     expect(getFeaturedPromotion(AFTER_SEED, false)?.slug).not.toBe(seed.slug);
   });
 
-  it("homepage omits the featured section when there is no featured promotion", () => {
+  it("homepage omits the featured section but still feeds active offers into package cards", () => {
     const homeSource = readSource("app/(public)/page.tsx");
-    // Conditional render driven by the central selector result.
-    expect(homeSource).toContain("loadFeaturedPromotion()");
-    expect(readSource("components/mogen/homepage-offers.tsx")).toMatch(/\{promotion && \(/);
-    const promotionSource = readSource("components/mogen/promotion.tsx");
-    // Component renders nothing (no empty container / broken CTA) when none qualifies.
-    expect(promotionSource).toMatch(/if\s*\(!promo\)\s*return null/);
+    expect(homeSource).toContain("loadActivePromotions()");
+    expect(homeSource).toContain("promotions={activePromotions}");
+    const featuredSource = readSource("components/mogen/homepage-promotion.tsx");
+    expect(featuredSource).toMatch(/if\s*\(!promotion\)\s*return null/);
+    const packageOffers = readSource("components/mogen/homepage-offers.tsx");
+    expect(packageOffers).toContain("promotions={promotions}");
+    expect(packageOffers).toContain('type: "promotion", promotion');
+    const packageGrid = readSource("components/mogen/package-tier-grid.tsx");
+    expect(packageGrid).toContain("getPackagePromotionOffers(pkg.id, promotions)");
+    expect(packageGrid).toContain('aria-label="On Promotion"');
+    expect(packageGrid).not.toContain("Offer available");
+    expect(packageGrid).toContain("promotions={offers.map((offer) => offer.promotion)}");
   });
 });
 
 describe("promotion discovery — homepage CTA and detail link", () => {
   it("homepage passes the featured promotion object into the section", () => {
     const homeSource = readSource("app/(public)/page.tsx");
-    expect(homeSource).toContain("promotion={promotion}");
+    expect(homeSource).toContain("promotion={promotion ?? null}");
+    expect(homeSource).toContain("promotions={activePromotions}");
   });
 
   it("featured promotion CTA derives service + slug via the shared enquiry helper", () => {

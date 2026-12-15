@@ -1,5 +1,17 @@
 import { sql } from "drizzle-orm";
 import { bigint, boolean, check, integer, jsonb, pgTable, text, timestamp, uuid, uniqueIndex, index, primaryKey } from "drizzle-orm/pg-core";
+import type { ServiceAddon, ServicePricing } from "@/lib/catalogue/service-types";
+
+/** Published non-web service packages and add-ons; editorial service copy stays in the application. */
+export const serviceCatalogue = pgTable("service_catalogue", {
+  serviceSlug: text("service_slug").primaryKey(),
+  pricing: jsonb("pricing").$type<ServicePricing[]>().notNull().default([]),
+  addons: jsonb("addons").$type<ServiceAddon[]>().notNull().default([]),
+  status: text("status").notNull().default("published"),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, t => [
+  check("service_catalogue_status_check", sql`${t.status} in ('draft', 'published', 'retired')`),
+]);
 
 /** Product scope and display content; never store currency values as floats. */
 export const webPackages = pgTable("web_packages", {

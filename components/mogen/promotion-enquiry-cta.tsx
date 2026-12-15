@@ -4,7 +4,7 @@ import {
   withAttribution,
   type EnquiryAttribution,
 } from "@/lib/enquiry/enquiry";
-import type { Promotion } from "@/data/promotions";
+import type { Promotion } from "@/lib/catalogue/promotion-types";
 
 interface Props {
   promotion: Promotion;

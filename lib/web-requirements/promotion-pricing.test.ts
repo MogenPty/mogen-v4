@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Promotion } from "@/data/promotions";
+import type { Promotion } from "@/lib/__fixtures__/legacy-promotions";
 import { contactInputSchema } from "@/lib/contact/contact-service";
 import {
   buildWebsiteEnquiryMessage,

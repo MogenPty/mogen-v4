@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { getPackage } from "@/data/packages";
@@ -7,7 +7,7 @@ import {
   getFeaturedPricePoint,
   getPromotionBySlug,
   needsCadenceSuffix,
-} from "@/data/promotions";
+} from "@/lib/__fixtures__/legacy-promotions";
 import { getService, SERVICES } from "@/data/services";
 import { getSiteUrl } from "@/data/site";
 import {
@@ -142,34 +142,20 @@ describe("task 7B — Sprout email wording", () => {
     );
   });
 
-  it("mirrors the wording in the Sprout service package", () => {
-    const sprout = getService("web-development")!.pricing!.find(
-      (p) => p.packageId === "sprout",
-    )!;
-    expect(sprout.features).toContain("Up to 5 email accounts");
-    expect(sprout.features.join(" ")).not.toContain(
-      "Mogen email services available",
-    );
+  it("does not keep a static Sprout service price package", () => {
+    expect(Object.hasOwn(getService("web-development")!, "pricing")).toBe(false);
   });
 
   it("uses no 'Mogen email accounts' phrasing in public data", () => {
-    for (const file of ["data/promotions.ts", "data/services.ts"]) {
-      expect(readSource(file).toLowerCase()).not.toContain(
-        "mogen email accounts",
-      );
-    }
+    expect(existsSync(join(process.cwd(), "data/promotions.ts"))).toBe(false);
+    expect(readSource("data/services.ts").toLowerCase()).not.toContain("mogen email accounts");
   });
 });
 
 describe("task 7B — once-off vs monthly additional-page pricing", () => {
-  it("keeps the normal Extra page add-on once-off at R650", () => {
+  it("does not publish retired static web add-on prices", () => {
     const web = getService("web-development")!;
-    const extra = web.addons!.find((a) => a.name === "Extra page")!;
-    expect(extra.price).toBe("R650");
-    expect(extra.price).not.toContain("/month");
-    expect(extra.price).not.toContain("/ mo");
-    expect(extra.description.toLowerCase()).toContain("once-off");
-    expect(extra.description).not.toContain("/month");
+    expect(Object.hasOwn(web, "addons")).toBe(false);
   });
 
   it("keeps Sprout additional pages recurring at R150/month", () => {
@@ -393,7 +379,7 @@ describe("featured promotion price point", () => {
 });
 
 describe("task 7B — package structure and enquiry context preserved", () => {
-  it("keeps the locked catalogue names, order and key prices", () => {
+  it("keeps the registered website package names without static prices", () => {
     expect(SERVICES.map((s) => s.slug)).toEqual([
       "web-development",
       "seo",
@@ -401,46 +387,24 @@ describe("task 7B — package structure and enquiry context preserved", () => {
       "business-documentation",
     ]);
     const web = getService("web-development")!;
-    expect(web.pricing?.map((p) => p.name)).toEqual([
-      "Seed",
-      "Sprout",
-      "Vegetative",
+    expect(Object.hasOwn(web, "pricing")).toBe(false);
+    expect(["seed", "sprout", "seedling", "vegetative", "budding", "flowering", "ripening"].map(id => getPackage(id)?.name)).toEqual([
+      "Seed", "Sprout", "Seedling", "Vegetative", "Budding", "Flowering", "Ripening",
     ]);
-    const veg = web.pricing!.find((p) => p.packageId === "vegetative")!;
-    expect(veg.features).toContain("R2,000 once-off setup fee");
-    expect(veg.price).toBe("R1,500");
-    const seo = getService("seo")!;
-    expect(seo.pricing?.map((p) => p.name)).toEqual([
-      "Ignition",
-      "Scale",
-      "Dominance",
-    ]);
-    expect(seo.pricing?.[0].features).toContain("Core 17 of 37 steps");
-    expect(
-      getService("digital-marketing")!.pricing?.map((p) => p.name),
-    ).toEqual(["Starter", "Growth", "Dominate"]);
-    expect(
-      getService("business-documentation")!.pricing?.map((p) => p.name),
-    ).toEqual(["Essential", "Standard", "Complete"]);
-    const complete = getService("business-documentation")!.pricing!.find(
-      (p) => p.packageId === "complete",
-    )!;
-    expect(complete.price).toBe("From R4,900");
-    expect(complete.features).toContain("Document pack (from 4 documents)");
-    for (const tier of web.pricing!) {
-      expect(getPackage(tier.packageId)?.serviceSlug).toBe("web-development");
+    for (const slug of ["seo", "digital-marketing", "business-documentation"]) {
+      const service = getService(slug)!;
+      expect(Object.hasOwn(service, "pricing")).toBe(false);
+      expect(Object.hasOwn(service, "addons")).toBe(false);
     }
+    expect(getPackage("sprout")?.serviceSlug).toBe("web-development");
   });
 
-  it("resolves promotion-only URLs to package + service without redundancy", () => {
+  it("keeps promotion resolution on the database-backed contact route", () => {
     const href = buildEnquiryHref({ promotion: "mogen-sprout-first-100" });
     expect(href).toBe("/contact?promotion=mogen-sprout-first-100");
-    const details = resolveEnquiryDetails(
-      parseEnquiryContext(new URLSearchParams(href.split("?")[1])),
-    );
-    expect(details.promotion?.slug).toBe("mogen-sprout-first-100");
-    expect(details.package?.id).toBe("sprout");
-    expect(details.serviceName).toBe("Web Development");
+    const context = parseEnquiryContext(new URLSearchParams(href.split("?")[1]));
+    expect(context.promotion).toBe("mogen-sprout-first-100");
+    expect(resolveEnquiryDetails(context).promotion).toBeUndefined();
   });
 
   it("resolves package-only URLs to the inferred service", () => {
@@ -459,10 +423,8 @@ describe("task 7B — package structure and enquiry context preserved", () => {
       promotion: "mogen-sprout-first-100",
       attribution: { utm_source: "whatsapp" },
     });
-    const details = resolveEnquiryDetails(
-      parseEnquiryContext(new URLSearchParams(href.split("?")[1])),
-    );
-    expect(details.package?.id).toBe("sprout");
+    const details = resolveEnquiryDetails(parseEnquiryContext(new URLSearchParams(href.split("?")[1])));
+    expect(details.package).toBeUndefined();
     expect(details.attribution).toEqual({ utm_source: "whatsapp" });
   });
 });

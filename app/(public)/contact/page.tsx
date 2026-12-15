@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Contact from "@/components/mogen/contact";
-import { databaseCatalogueEnabled, loadPublicWebPriceOptions, loadPublishedWebCatalogue } from "@/lib/catalogue/server";
+import { databaseCatalogueEnabled, loadPublicWebPriceOptions, loadPublishedServiceCatalogue, loadPublishedWebCatalogue } from "@/lib/catalogue/server";
 import { loadActivePromotions } from "@/lib/catalogue/promotions-server";
-import { getEffectiveStatus } from "@/data/promotions";
-import { PACKAGES } from "@/data/packages";
+import { getEffectiveStatus } from "@/lib/catalogue/promotion-format";
+import { SERVICES } from "@/data/services";
 import { isPublicWebPrice, type WebPriceOption } from "@/lib/catalogue/commercial";
 import { siteConfig } from "@/data/site";
 import {
@@ -87,23 +87,22 @@ export default async function ContactPage({
   const context = parseEnquiryContext(resolvedSearchParams);
   const details = resolveEnquiryDetails(context);
   const catalogueEnabled = databaseCatalogueEnabled();
-  // In database mode, Web Development choices come from the shared public
-  // catalogue cache. Other service packages use the existing registry.
-  const [packageRows, publishedPriceRows, activePromotions] = await Promise.all([
+  // Every package choice comes from its published database catalogue.
+  const nonWebServices = SERVICES.filter(service => service.slug !== "web-development");
+  const [packageRows, publishedPriceRows, activePromotions, ...serviceCatalogues] = await Promise.all([
     catalogueEnabled ? loadPublishedWebCatalogue() : Promise.resolve([]),
     loadPublicWebPriceOptions(),
     catalogueEnabled ? loadActivePromotions() : Promise.resolve([]),
+    ...nonWebServices.map(service => loadPublishedServiceCatalogue(service.slug)),
   ]);
   const publishedWebPackages = packageRows ?? [];
   const priceOptions = (publishedPriceRows ?? []).filter(option => option.amountCents !== null).map(option => ({ id: option.id, packageId: option.packageId, billingMode: option.billingMode, amountCents: option.amountCents as number, setupFeeCents: option.setupFeeCents, minimumMonths: option.minimumMonths, depositPercent: option.depositPercent, initialHostingMonths: option.initialHostingMonths, handoverPolicy: option.handoverPolicy }));
-  const availablePackages = catalogueEnabled
-    ? [
-        ...PACKAGES.filter(pkg => pkg.serviceSlug !== "web-development"),
-        ...publishedWebPackages.map(pkg => ({
-          id: pkg.id, name: pkg.name, serviceSlug: "web-development",
-        })),
-      ]
-    : PACKAGES.filter(pkg => pkg.serviceSlug !== "web-development");
+  const availablePackages = [
+    ...publishedWebPackages.map(pkg => ({ id: pkg.id, name: pkg.name, serviceSlug: "web-development" })),
+    ...nonWebServices.flatMap((service, index) => (serviceCatalogues[index]?.pricing ?? []).map(pkg => ({
+      id: pkg.packageId, name: pkg.name, serviceSlug: service.slug,
+    }))),
+  ];
 
   const campaignSlug = typeof resolvedSearchParams.promotion === "string" ? resolvedSearchParams.promotion : "";
   const candidateCampaign = activePromotions.find(promotion => promotion.slug === campaignSlug);
@@ -122,11 +121,13 @@ export default async function ContactPage({
   const dbPackage = catalogueEnabled && requestedPackageId
     ? publishedWebPackages.find(pkg => pkg.id === requestedPackageId)
     : undefined;
-  // Do not preselect a draft/retired web package or a superseded web promotion.
-  const selectedPackage = catalogueEnabled
-    ? (dbPackage?.id ?? (details.package?.serviceSlug === "web-development" ? undefined : details.package?.id))
-    : details.package?.id;
-  const selectedService = dbPackage ? "Web Development" : details.serviceName;
+  const dbServicePackage = requestedPackageId
+    ? availablePackages.find(pkg => pkg.id === requestedPackageId)
+    : undefined;
+  const selectedPackage = dbPackage?.id ?? dbServicePackage?.id;
+  const selectedService = dbPackage ? "Web Development"
+    : dbServicePackage ? SERVICES.find(service => service.slug === dbServicePackage.serviceSlug)?.name
+      : details.serviceName;
   const requestedPriceOption = typeof resolvedSearchParams.priceOption === "string"
     ? resolvedSearchParams.priceOption : undefined;
   const effectivePriceOptionId = requestedPriceOption ?? approvedCampaign?.targetPriceOptionId;

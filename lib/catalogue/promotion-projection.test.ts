@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getEffectiveStatus } from "@/data/promotions";
+import { getEffectiveStatus } from "@/lib/__fixtures__/legacy-promotions";
 import { projectPromotion, type CampaignRow, type CampaignTarget } from "./promotion-projection";
 import type { WebPriceOption } from "./commercial";
 

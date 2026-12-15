@@ -4,6 +4,8 @@ import { NextResponse } from "next/server";
 import { databaseCatalogueEnabled } from "@/lib/catalogue/server";
 import { loadPromotionBySlug } from "@/lib/catalogue/promotions-server";
 import { getPublishedWebPackage, getPublishedWebPriceOption } from "@/db/catalogue";
+import { SERVICES } from "@/data/services";
+import { loadPublishedServiceCatalogue } from "@/lib/catalogue/server";
 import { isPublicWebPrice, type WebPriceOption } from "@/lib/catalogue/commercial";
 import {
   getContactMailConfig,
@@ -157,6 +159,24 @@ export async function POST(req: Request) {
           };
           approvedPriceOptionLabel = modes[priceOption.billingMode];
         }
+      } else if (packageId) {
+        const serviceCatalogueMatches = await Promise.all(
+          SERVICES.filter(service => service.slug !== "web-development").map(async service => ({
+            service,
+            catalogue: await loadPublishedServiceCatalogue(service.slug),
+          })),
+        );
+        const match = serviceCatalogueMatches.find(({ catalogue }) =>
+          catalogue?.pricing.some(option => option.packageId === packageId),
+        );
+        const approved = match?.catalogue?.pricing.find(option => option.packageId === packageId);
+        if (!approved || !match || submitted.service !== match.service.name) {
+          return NextResponse.json(
+            { ok: false, error: "This package is not currently available. Please choose another option." },
+            { status: 400 },
+          );
+        }
+        approvedPackageName = approved.name;
       } else if (submitted.priceOption) {
         // A billing option must never be accepted without its parent package.
         return NextResponse.json(
@@ -189,7 +209,7 @@ export async function POST(req: Request) {
     }
   } catch {
     return NextResponse.json(
-      { ok: false, error: "We couldn’t verify the website package right now. Please try again shortly or send a general enquiry." },
+      { ok: false, error: "We couldn’t verify the selected service package right now. Please try again shortly or send a general enquiry." },
       { status: 503, headers: { "Retry-After": "60" } },
     );
   }

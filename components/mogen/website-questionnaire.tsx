@@ -8,9 +8,10 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import Script from "next/script";
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Promotion } from "@/data/promotions";
-import { getService } from "@/data/services";
+import type { Promotion } from "@/lib/catalogue/promotion-types";
+import { getPackage } from "@/data/packages";
 import type { EnquiryAttribution } from "@/lib/enquiry/enquiry";
 import { withAttribution } from "@/lib/enquiry/enquiry";
 import { trackConversion } from "@/lib/rampify-tracker";
@@ -40,10 +41,7 @@ import type {
   WebsiteNeed,
   WebsiteRequirements,
 } from "@/lib/web-requirements/recommendation";
-import {
-  recommendationPriceDisplay,
-  recommendPackage,
-} from "@/lib/web-requirements/recommendation";
+import { recommendPackage } from "@/lib/web-requirements/recommendation";
 import BlueprintGrid from "./blueprint-grid";
 import MagneticButton from "./magnet-button";
 
@@ -165,21 +163,11 @@ export default function WebsiteQuestionnaire({
     () => recommendPackage(requirements),
     [requirements],
   );
-  const webPricing = useMemo(
-    () => getService("web-development")?.pricing ?? [],
-    [],
-  );
-  const recommendedPricing = recommendation.packageId
-    ? webPricing.find((p) => p.packageId === recommendation.packageId)
+  const recommendedPackage = recommendation.packageId
+    ? getPackage(recommendation.packageId)
     : undefined;
-  // Display price follows the billing mode: owner-confirmed once-off
-  // figures for self-hosted builds, documented subscription pricing
-  // otherwise. Features always come from the documented package scope.
-  const priceDisplay = recommendationPriceDisplay(recommendation);
-  // An active promotion targeting the recommended package replaces the
-  // standard display with its own price points (from promotion data) —
-  // but only for managed billing: subscription promos never apply to
-  // self-hosted once-off builds.
+  // The recommendation determines package fit; current prices are shown
+  // on the database-backed catalogue linked from the result.
   const appliedPromotion = resolveDisplayPromotion(promotions, recommendation);
   const promotionLines = appliedPromotion
     ? promotionPriceLines(appliedPromotion)
@@ -708,7 +696,7 @@ export default function WebsiteQuestionnaire({
                     ) : (
                       <div>
                         <p className="small-caps text-catalyst">
-                          Recommendation — {recommendedPricing?.name}
+                          Recommendation — {recommendedPackage?.name ?? "tailored consultation"}
                         </p>
                         {appliedPromotion ? (
                           <div className="mt-4 border border-catalyst/60 bg-catalyst/10 px-4 py-4">
@@ -740,14 +728,10 @@ export default function WebsiteQuestionnaire({
                           </div>
                         ) : (
                           <>
-                            <div className="mt-2 flex items-end gap-2">
-                              <span className="font-display text-5xl font-black text-catalyst">
-                                {priceDisplay?.price}
-                              </span>
-                              <span className="mb-2 text-white/70 dark:text-secondary-foreground/70">
-                                {priceDisplay?.cadence}
-                              </span>
-                            </div>
+                            <p className="mt-3 text-sm text-white/70 dark:text-secondary-foreground/70">
+                              See current prices and payment options{" "}
+                              <Link className="underline underline-offset-4" href="/services/web-development#pricing">on the website package page</Link>.
+                            </p>
                             {recommendation.billing === "once-off" && (
                               <p className="mt-2 text-sm text-white/60 dark:text-secondary-foreground/60">
                                 Once-off build — you host and run it yourself.
@@ -756,20 +740,6 @@ export default function WebsiteQuestionnaire({
                             )}
                           </>
                         )}
-                        <p className="mt-3 text-xs text-white/60 dark:text-secondary-foreground/60">
-                          A 50% deposit is required before work commences.
-                        </p>
-                        <ul className="mt-4 space-y-2 text-sm text-white/80 dark:text-secondary-foreground/80">
-                          {recommendedPricing?.features.map((f) => (
-                            <li key={f} className="flex items-start gap-2">
-                              <CheckCircle2
-                                className="mt-0.5 h-4 w-4 shrink-0 text-catalyst"
-                                aria-hidden="true"
-                              />
-                              <span>{f}</span>
-                            </li>
-                          ))}
-                        </ul>
                         <div className="mt-4 border-t border-white/20 pt-4">
                           <p className="small-caps text-white/60 dark:text-secondary-foreground/60">
                             Why this fits

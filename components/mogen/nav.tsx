@@ -3,7 +3,7 @@
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import type { Promotion } from "@/data/promotions";
+import type { Promotion } from "@/lib/catalogue/promotion-types";
 import { useConversionCta } from "@/lib/conversion/use-conversion-cta";
 import type { EnquiryAttribution } from "@/lib/enquiry/enquiry";
 import { useAnchorHref } from "@/lib/use-anchor-href";

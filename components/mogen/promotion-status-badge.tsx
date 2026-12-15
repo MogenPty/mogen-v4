@@ -1,6 +1,6 @@
 import { Badge } from "@/components/ui/badge";
-import { getPromotionStatusLabel } from "@/data/promotions";
-import type { PromotionStatus } from "@/data/promotions";
+import { getPromotionStatusLabel } from "@/lib/catalogue/promotion-format";
+import type { PromotionStatus } from "@/lib/catalogue/promotion-types";
 
 interface PromotionStatusBadgeProps {
   status: PromotionStatus;

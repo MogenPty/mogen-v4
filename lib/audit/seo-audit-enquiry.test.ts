@@ -2,32 +2,18 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { getPackage } from "@/data/packages";
-import { getService } from "@/data/services";
 
 function readSource(relativePath: string): string {
   return readFileSync(join(process.cwd(), relativePath), "utf8");
 }
 
 describe("seo audit enquiry — package source of truth", () => {
-  it("SEO service defines exactly Ignition, Scale, Dominance packages", () => {
-    const seo = getService("seo");
-    expect(seo).toBeDefined();
-    const pricing = seo?.pricing ?? [];
-    expect(pricing.map((p) => p.packageId)).toEqual([
-      "ignition",
-      "scale",
-      "dominance",
-    ]);
-    expect(pricing.map((p) => p.name)).toEqual([
-      "Ignition",
-      "Scale",
-      "Dominance",
-    ]);
-    // Each package carries displayable offer data (no invented copy needed).
-    for (const p of pricing) {
-      expect(p.price.trim()).not.toBe("");
-      expect(p.features.length).toBeGreaterThan(0);
-    }
+  it("SEO offers are supplied by the database catalogue", () => {
+    const service = readSource("app/(public)/services/[slug]/page.tsx");
+    const detail = readSource("components/mogen/service-detail.tsx");
+    expect(service).toContain("loadPublishedServiceCatalogue(slug)");
+    expect(detail).toContain("serviceCatalogue?.pricing");
+    expect(detail).toContain("seoPackages={serviceCatalogue?.pricing}");
   });
 
   it("package registry maps ignition/scale/dominance to the seo service", () => {
@@ -100,11 +86,10 @@ describe("seo audit enquiry — package switching", () => {
     expect(`SEO - ${pkg?.name}`).toBe(`SEO - ${name}`);
   });
 
-  it("Ignition offer exposes the Core 17 of 37 steps benefit from package data", () => {
-    const ignition = (getService("seo")?.pricing ?? []).find(
-      (p) => p.packageId === "ignition",
-    );
-    expect(ignition?.features ?? []).toContain("Core 17 of 37 steps");
+  it("uses the stable package identifier for the SEO audit selector", () => {
+    const source = readSource("components/mogen/growth-audit.tsx");
+    expect(source).toContain("p.packageId");
+    expect(source).toContain("seoPackages");
   });
 });
 

@@ -1,6 +1,6 @@
-import { getEffectiveStatus } from "@/data/promotions";
-import { getPackage } from "@/data/packages";
-import { databaseCatalogueEnabled, loadPublicWebPriceOptions, loadPublishedWebCatalogue } from "@/lib/catalogue/server";
+import { getEffectiveStatus } from "@/lib/catalogue/promotion-format";
+import { databaseCatalogueEnabled, loadPublicWebPriceOptions, loadPublishedServiceCatalogue, loadPublishedWebCatalogue } from "@/lib/catalogue/server";
+import { SERVICES } from "@/data/services";
 import { loadPromotionBySlug } from "@/lib/catalogue/promotions-server";
 import { buildAuditEnquiryMessage, parseEnquiryContext, resolveEnquiryDetails } from "@/lib/enquiry/enquiry";
 import type { PopupEnquiry } from "@/components/mogen/enquiry-popup-host";
@@ -24,11 +24,20 @@ export async function GET(request: Request) {
     ? await loadPublishedWebCatalogue()
     : undefined;
   const dbPackage = publicPackages?.find(pkg => pkg.id === packageId);
-  const knownPackage = promotion ? getPackage(packageId) : details.package;
-  const staticPackage = knownPackage?.serviceSlug === "web-development"
-    ? undefined : knownPackage;
-  const selectedPackage = dbPackage ?? staticPackage;
-  const serviceSlug = promotion?.relatedService ?? (dbPackage ? "web-development" : details.service?.slug);
+  const nonWebCatalogues = catalogueEnabled && packageId
+    ? await Promise.all(SERVICES.filter(service => service.slug !== "web-development").map(async service => ({
+        service,
+        catalogue: await loadPublishedServiceCatalogue(service.slug),
+      })))
+    : [];
+  const serviceMatch = nonWebCatalogues.find(({ catalogue }) =>
+    catalogue?.pricing.some(item => item.packageId === packageId),
+  );
+  const servicePackage = serviceMatch?.catalogue?.pricing.find(item => item.packageId === packageId);
+  const selectedPackage = dbPackage ?? (servicePackage && serviceMatch
+    ? { id: servicePackage.packageId, name: servicePackage.name, serviceSlug: serviceMatch.service.slug }
+    : undefined);
+  const serviceSlug = promotion?.relatedService ?? (dbPackage ? "web-development" : serviceMatch?.service.slug ?? details.service?.slug);
   const prices = dbPackage
     ? (await loadPublicWebPriceOptions() ?? []).flatMap(({ id, packageId, billingMode, amountCents, setupFeeCents }) =>
         packageId === dbPackage.id && amountCents !== null ? [{ id, packageId, billingMode, amountCents, setupFeeCents }] : [])

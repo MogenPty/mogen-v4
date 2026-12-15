@@ -1,6 +1,6 @@
 import { getService } from "@/data/services";
+import { getPackage } from "@/data/packages";
 import type { EnquiryAttribution } from "@/lib/enquiry/enquiry";
-import { recommendationPriceDisplay } from "./recommendation";
 import type {
   WebsiteNeed,
   WebsiteRecommendation,
@@ -180,14 +180,9 @@ export function buildWebsiteEnquiryMessage(
     req.needs.length > 0
       ? req.needs.map((n) => NEED_LABELS[n]).join(", ")
       : "no extra functionality selected";
-  const display = recommendationPriceDisplay(recommendation);
-  const price =
-    display && recommendation.packageId
-      ? ` (${[display.price, display.cadence].filter(Boolean).join(" ")})`
-      : "";
   const outcome = recommendation.needsConsultation
     ? "The questionnaire suggested a tailored consultation (requirements outside the standard package scope)."
-    : `The questionnaire suggested ${recommendation.packageId ? packageName(recommendation.packageId) : "a package"}${price} — to be confirmed by Mogen.${promotionName ? ` Active promotion shown: ${promotionName} (eligibility to be confirmed).` : ""}`;
+    : `The questionnaire suggested ${recommendation.packageId ? packageName(recommendation.packageId) : "a package"} — to be confirmed by Mogen.${promotionName ? ` Active promotion shown: ${promotionName} (eligibility to be confirmed).` : ""}`;
   const presence =
     req.website.trim() !== ""
       ? `${PRESENCE_LABELS[req.presence]} (${req.website.trim()})`
@@ -211,8 +206,7 @@ export function buildWebsiteEnquiryMessage(
 }
 
 function packageName(id: NonNullable<WebsiteRecommendation["packageId"]>): string {
-  const pricing = getService("web-development")?.pricing ?? [];
-  return pricing.find((p) => p.packageId === id)?.name ?? id;
+  return getPackage(id)?.name ?? id;
 }
 
 export interface WebsiteEnquiryPayload {

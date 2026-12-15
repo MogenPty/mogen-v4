@@ -1,8 +1,8 @@
 # TASK-001-02 — Align Public Price Presentation
 - **Story:** US-001 · **Status:** In Progress · **Owner/estimate:** TBD
 ## Checklist
-- [ ] Implement approved corrections using the canonical data source.
-- [ ] Present complete price and commitment information beside the relevant package.
+- [x] Implement approved corrections using the canonical data source.
+- [x] Present complete price and commitment information beside the relevant package.
 - [ ] Ensure promotion copy and destination identify the same offer and current terms.
 - [ ] Review mobile, keyboard, and direct-entry paths.
 ## Done when
@@ -31,4 +31,4 @@ Create a quotation builder with visitor-selected website storage, number of mail
 
 ## Production data update
 
-On 2026-12-11, production was updated from the superseded setup-fee ladder to the approved model above: monthly prices unchanged; annual and self-hosted amounts equal 12 × monthly; no setup fee; managed plans use a 12-month initial term; self-hosted is split 50/50. Active promotion terms were revised to remove the old setup and six-month claims. Homepage/code release is being prepared separately.
+On 2026-12-11, production was updated from the superseded setup-fee ladder to the approved model above: monthly prices unchanged; annual and self-hosted amounts equal 12 × monthly; no setup fee; managed plans use a 12-month initial term; self-hosted is split 50/50. The public pricing and homepage refresh shipped in production deployment `17f4d1c` on 2026-12-13. A live homepage review on 2026-12-14 found a stale Seedling promotion card (R300/month) despite the production database having no active promotions. Keep this task In Progress until the promotion display and mobile/keyboard review are corrected and verified.

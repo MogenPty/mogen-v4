@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getPublicPromotions } from "@/data/promotions";
+import { loadPublicPromotions } from "@/lib/catalogue/promotions-server";
 import { siteConfig } from "@/data/site";
 import { getAllArticles } from "@/lib/articles/loader";
 
@@ -54,11 +54,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }),
   );
 
-  // Keep the fallback import test/build-safe; the server-only database module is
-  // loaded only when the production catalogue is explicitly enabled.
-  const promotions = process.env.MOGEN_WEB_CATALOGUE_SOURCE === "database"
-    ? await import("@/lib/catalogue/promotions-server").then(module => module.loadPublicPromotions())
-    : getPublicPromotions();
+  const promotions = await loadPublicPromotions();
   const promotionEntries: MetadataRoute.Sitemap = promotions.map((p) => ({
     url: `${base}/promotions/${p.slug}`,
     lastModified: now,

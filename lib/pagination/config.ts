@@ -3,7 +3,7 @@
  *
  * Read at call time (never baked into module scope) so flips take effect
  * on the next request / ISR regeneration without a redeploy — the same
- * pattern as `MOGEN_ALLOW_FALLBACK_FEATURING` in `data/promotions.ts`.
+ * pattern as other server-only environment configuration.
  * Server-only: never expose these as `NEXT_PUBLIC_` (they shape
  * server-rendered listings, and page size can leak catalog sizing).
  *

@@ -7,26 +7,30 @@ import ArticleCard from "@/components/mogen/article-card";
 import BlueprintGrid, { SectionLabel } from "@/components/mogen/blueprint-grid";
 import ContactForm from "@/components/mogen/contact-form";
 import ConversionBar from "@/components/mogen/conversation-bar";
-import EnquiryModal, { type EnquiryContext } from "@/components/mogen/enquiry-modal";
+import EnquiryModal, {
+  type EnquiryContext,
+} from "@/components/mogen/enquiry-modal";
 import Footer from "@/components/mogen/footer";
 import GrowthAudit from "@/components/mogen/growth-audit";
 import MagneticButton from "@/components/mogen/magnet-button";
 import Nav from "@/components/mogen/nav";
 import ServiceFAQ from "@/components/mogen/service-faq";
 import ServicePricing from "@/components/mogen/service-pricing";
+import WebCatalogueFinder from "@/components/mogen/web-catalogue-finder";
 import WebCataloguePricing from "@/components/mogen/web-catalogue-pricing";
 import type { PublicWebPriceChoice } from "@/components/mogen/web-price-options";
-import WebCatalogueFinder from "@/components/mogen/web-catalogue-finder";
-import type { CatalogueWebPackage } from "@/lib/catalogue/location-offer";
-import { getService, SERVICES } from "@/data/services";
 import { getPackage } from "@/data/packages";
-import type { Promotion } from "@/data/promotions";
+import type { Promotion } from "@/lib/catalogue/promotion-types";
+import { getService, SERVICES } from "@/data/services";
 import type { ArticleSummary } from "@/lib/articles/types";
+import type { CatalogueWebPackage } from "@/lib/catalogue/location-offer";
+import type { ServiceAddon, ServicePricing as ServicePricingItem } from "@/lib/catalogue/service-types";
 import {
   type EnquiryAttribution,
   withAttribution,
 } from "@/lib/enquiry/enquiry";
 import { formatNumber } from "@/lib/utils";
+import UnavailableService from "./unavailable-service";
 
 interface Props {
   serviceSlug: string;
@@ -61,6 +65,7 @@ interface Props {
   activePromotions?: Promotion[];
   webPackages?: CatalogueWebPackage[] | null;
   webPrices?: PublicWebPriceChoice[];
+  serviceCatalogue?: { pricing: ServicePricingItem[]; addons: ServiceAddon[] } | null;
 }
 
 export default function ServiceDetail({
@@ -72,8 +77,12 @@ export default function ServiceDetail({
   activePromotions,
   webPackages,
   webPrices,
+  serviceCatalogue,
 }: Readonly<Props>) {
-  const [enquiry, setEnquiry] = useState<{ context: EnquiryContext; priceOptionId?: string } | null>(null);
+  const [enquiry, setEnquiry] = useState<{
+    context: EnquiryContext;
+    priceOptionId?: string;
+  } | null>(null);
   const service = getService(serviceSlug);
 
   if (!service) {
@@ -97,23 +106,40 @@ export default function ServiceDetail({
     setEnquiry({ context: { type: "service", serviceSlug } });
   }
 
-  function openPackageEnquiry(packageId?: string, priceOptionId?: string, promotion?: Promotion) {
+  function openPackageEnquiry(
+    packageId?: string,
+    priceOptionId?: string,
+    promotion?: Promotion,
+  ) {
     if (!packageId) {
       openServiceEnquiry();
       return;
     }
 
     setEnquiry({
-      context: promotion ? { type: "promotion", promotion } : { type: "package", packageId },
+      context: promotion
+        ? { type: "promotion", promotion }
+        : { type: "package", packageId },
       priceOptionId,
     });
   }
 
-  const enquiryPackageId = enquiry?.context.type === "promotion"
-    ? enquiry.context.promotion.relatedPackage
-    : enquiry?.context.type === "package" ? enquiry.context.packageId : undefined;
-  const enquiryPackageName = webPackages?.find(({ id }) => id === enquiryPackageId)?.name
-    ?? getPackage(enquiryPackageId)?.name;
+  let enquiryPackageId: string | undefined;
+
+  switch (enquiry?.context.type) {
+    case "promotion":
+      enquiryPackageId = enquiry.context.promotion.relatedPackage;
+      break;
+    case "package":
+      enquiryPackageId = enquiry.context.packageId;
+      break;
+    default:
+      enquiryPackageId = undefined;
+  }
+
+  const enquiryPackageName =
+    webPackages?.find(({ id }) => id === enquiryPackageId)?.name ??
+    getPackage(enquiryPackageId)?.name;
 
   return (
     <div className="bg-bone">
@@ -216,7 +242,7 @@ export default function ServiceDetail({
         )}
 
         {/* PRICING */}
-        {(webPackages !== null && webPackages !== undefined || service.pricing) && (
+        {(serviceSlug === "web-development" || serviceCatalogue !== undefined) && (
           <BlueprintGrid id={"pricing"} className="bg-bone py-20 lg:py-28">
             <div className="mx-auto max-w-[1600px] px-6 lg:px-10">
               <SectionLabel
@@ -233,67 +259,79 @@ export default function ServiceDetail({
                     : "Transparent rates, no lock-in surprises. Pick the tier that matches your stage — add-ons let you scale on demand."}
                 </p>
               </div>
-              {serviceSlug === "web-development" && webPackages !== null && webPackages !== undefined ? (
-                <WebCataloguePricing packages={webPackages} prices={webPrices} promotions={activePromotions}
+              {serviceSlug === "web-development" &&
+              webPackages !== null &&
+              webPackages !== undefined ? (
+                <WebCataloguePricing
+                  packages={webPackages}
+                  prices={webPrices}
+                  promotions={activePromotions}
                   onEnquire={openPackageEnquiry}
                   onGeneralEnquire={openServiceEnquiry}
-                  recommendedPackageId={service.pricing?.find(tier => tier.featured)?.packageId} />
+                  recommendedPackageId="sprout"
+                />
               ) : serviceSlug === "web-development" ? (
-                <div className="border border-ink/15 bg-secondary p-6 sm:p-8">
-                  <p className="max-w-xl text-ink/75">Website package pricing is temporarily unavailable. Contact us and we’ll help you choose the right option.</p>
-                  <Link href="/contact?service=Web%20Development" className="mt-5 inline-flex bg-catalyst px-5 py-3 text-sm font-bold text-bone hover:bg-catalyst/90">
-                    Ask about a website →
-                  </Link>
-                </div>
-              ) : serviceSlug !== "web-development" && service.pricing ? (
-                <ServicePricing pricing={service.pricing} attribution={attribution}
-                  onEnquire={openPackageEnquiry} />
+                <UnavailableService serviceType={serviceSlug} />
+              ) : serviceCatalogue?.pricing.length ? (
+                <ServicePricing pricing={serviceCatalogue.pricing} attribution={attribution} onEnquire={openPackageEnquiry} />
+              ) : serviceSlug !== "web-development" ? (
+                <UnavailableService serviceType={serviceSlug} />
               ) : null}
             </div>
           </BlueprintGrid>
         )}
 
         {/* ADD-ONS */}
-        {service.addons && service.addons.length > 0 && (serviceSlug !== "web-development" || webPackages === null) && (
-          <BlueprintGrid className="bg-secondary py-20">
-            <div className="mx-auto max-w-[1600px] px-6 lg:px-10">
-              <SectionLabel
-                index={`// ${formatNumber(numbering++)} — Optional`}
-                title="Add-ons"
-              />
-              <div className="grid grid-cols-1 gap-px bg-ink/10 sm:grid-cols-2 lg:grid-cols-4">
-                {service.addons.map((a) => (
-                  <div key={a.name} className="bg-bone p-6">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <h3 className="font-display text-lg font-black text-ink">
-                        {a.name}
-                      </h3>
-                      <span className="small-caps text-catalyst">
-                        {a.price}
-                      </span>
+        {serviceCatalogue?.addons &&
+          serviceCatalogue.addons.length > 0 &&
+          (serviceSlug !== "web-development" || webPackages === null) && (
+            <BlueprintGrid className="bg-secondary py-20">
+              <div className="mx-auto max-w-[1600px] px-6 lg:px-10">
+                <SectionLabel
+                  index={`// ${formatNumber(numbering++)} — Optional`}
+                  title="Add-ons"
+                />
+                <div className="grid grid-cols-1 gap-px bg-ink/10 sm:grid-cols-2 lg:grid-cols-4">
+                  {serviceCatalogue.addons.map((a) => (
+                    <div key={a.name} className="bg-bone p-6">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <h3 className="font-display text-lg font-black text-ink">
+                          {a.name}
+                        </h3>
+                        <span className="small-caps text-catalyst">
+                          {a.price}
+                        </span>
+                      </div>
+                      <p className="mt-2 text-sm text-ink/60">
+                        {a.description}
+                      </p>
                     </div>
-                    <p className="mt-2 text-sm text-ink/60">{a.description}</p>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
-          </BlueprintGrid>
-        )}
+            </BlueprintGrid>
+          )}
 
         {/* GROWTH AUDIT — SEO service only, immediately after Add-Ons.
             Phase 3 relocation: the audit experience moved here from the
             homepage. Scan, report, package selection, lead capture and
             email delivery are unchanged. */}
-        {serviceSlug === "seo" && <GrowthAudit numbering={numbering++} />}
+        {serviceSlug === "seo" && <GrowthAudit numbering={numbering++} seoPackages={serviceCatalogue?.pricing} />}
 
         {/* WEBSITE QUESTIONNAIRE — Web Development service only,
             immediately after Add-Ons (mirroring the audit above). The
             questionnaire lives here as well as on the homepage, so Web
             Development discovery CTAs always have an `#assessment`
             target no matter which service is currently promoted. */}
-        {serviceSlug === "web-development" && webPackages !== null && webPackages !== undefined && (
-          <WebCatalogueFinder packages={webPackages} prices={webPrices} attribution={attribution} />
-        )}
+        {serviceSlug === "web-development" &&
+          webPackages !== null &&
+          webPackages !== undefined && (
+            <WebCatalogueFinder
+              packages={webPackages}
+              prices={webPrices}
+              attribution={attribution}
+            />
+          )}
 
         {/* RELATED ARTICLES — published articles for this service, hidden when none */}
         {relatedArticles.length > 0 && (
@@ -322,26 +360,27 @@ export default function ServiceDetail({
         )}
 
         {/* FAQ */}
-        {service.faq && (serviceSlug !== "web-development" || webPackages === null) && (
-          <BlueprintGrid id={"faq"} className="bg-bone py-20 lg:py-28">
-            <div className="mx-auto max-w-225 px-6 lg:px-10">
-              <SectionLabel
-                index={`// ${formatNumber(numbering++)} — Questions`}
-                title="FAQ"
-              />
-              <h2 className="mb-10 font-display text-4xl font-black leading-[1.05] text-ink lg:text-5xl text-balance">
-                Frequently asked questions
-              </h2>
-              <ServiceFAQ faq={service.faq} />
-              <Link
-                href="/faq"
-                className="small-caps mt-8 inline-flex text-ink hover:text-catalyst"
-              >
-                View all frequently asked questions →
-              </Link>
-            </div>
-          </BlueprintGrid>
-        )}
+        {service.faq &&
+          (serviceSlug !== "web-development" || webPackages === null) && (
+            <BlueprintGrid id={"faq"} className="bg-bone py-20 lg:py-28">
+              <div className="mx-auto max-w-225 px-6 lg:px-10">
+                <SectionLabel
+                  index={`// ${formatNumber(numbering++)} — Questions`}
+                  title="FAQ"
+                />
+                <h2 className="mb-10 font-display text-4xl font-black leading-[1.05] text-ink lg:text-5xl text-balance">
+                  Frequently asked questions
+                </h2>
+                <ServiceFAQ faq={service.faq} />
+                <Link
+                  href="/faq"
+                  className="small-caps mt-8 inline-flex text-ink hover:text-catalyst"
+                >
+                  View all frequently asked questions →
+                </Link>
+              </div>
+            </BlueprintGrid>
+          )}
 
         {/* QUOTE FORM */}
         <BlueprintGrid
@@ -424,7 +463,9 @@ export default function ServiceDetail({
       {enquiry && (
         <EnquiryModal
           open
-          onClose={() => setEnquiry((current) => current === enquiry ? null : current)}
+          onClose={() =>
+            setEnquiry((current) => (current === enquiry ? null : current))
+          }
           context={enquiry.context}
           packageName={enquiryPackageName}
           initialPriceOptionId={enquiry.priceOptionId}

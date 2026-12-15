@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { PromotionImage } from "@/data/promotions";
+import type { PromotionImage } from "@/lib/catalogue/promotion-types";
 
 interface Props {
   images: PromotionImage[];

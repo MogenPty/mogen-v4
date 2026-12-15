@@ -8,7 +8,7 @@ import {
   isFallbackFeaturingEnabled,
   orderPublicPromotions,
   type Promotion,
-} from "@/data/promotions";
+} from "@/lib/__fixtures__/legacy-promotions";
 
 const ENV_FLAG = "MOGEN_ALLOW_FALLBACK_FEATURING";
 const BEFORE_SPROUT = "2026-09-28";
