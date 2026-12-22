@@ -8,7 +8,6 @@ import { getRelatedArticlesForService } from "@/lib/articles/related";
 import { parseEnquiryAttribution } from "@/lib/enquiry/enquiry";
 import { pageMetadata } from "@/lib/seo";
 import { loadPublishedServiceCatalogue, loadPublishedWebCatalogue, loadPublicWebPriceOptions } from "@/lib/catalogue/server";
-import { scheduleNotFound } from "@/lib/redirects/not-found";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -108,7 +107,6 @@ export default async function ServiceDetailPage({
   // Invalid service slugs return the project 404 (with 404 status) rather
   // than a 200 "not found" panel — see Task 8 §14.
   if (!getService(slug)) {
-    await scheduleNotFound(`/services/${slug}`);
     notFound();
   }
   // Carry allowlisted attribution (utm_*) from the service page URL into
