@@ -5,11 +5,8 @@ import { usePathname } from "next/navigation";
 import {
   BadgePercent,
   ExternalLink,
-  FileQuestion,
   LayoutDashboard,
   Package,
-  Route,
-  SearchCheck,
 } from "lucide-react";
 import ThemeToggle from "@/components/mogen/theme-toggle";
 import {
@@ -36,14 +33,6 @@ const groups = [
       { href: "/admin", label: "Overview", icon: LayoutDashboard },
       { href: "/admin/packages", label: "Packages", icon: Package },
       { href: "/admin/promotions", label: "Promotions", icon: BadgePercent },
-    ],
-  },
-  {
-    label: "Traffic",
-    items: [
-      { href: "/admin/redirects", label: "Redirects", icon: Route },
-      { href: "/admin/not-found", label: "404 monitor", icon: FileQuestion },
-      { href: "/admin/search-console", label: "Search Console", icon: SearchCheck },
     ],
   },
 ] as const;

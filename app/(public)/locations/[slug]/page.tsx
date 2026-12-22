@@ -5,7 +5,6 @@ import { loadLocationWebOffer, loadPublicWebPriceOptions } from "@/lib/catalogue
 import { getLocationDetail, LOCATION_SLUGS } from "@/data/locations";
 import { siteConfig } from "@/data/site";
 import { pageMetadata } from "@/lib/seo";
-import { scheduleNotFound } from "@/lib/redirects/not-found";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -101,7 +100,6 @@ export default async function LocationPage({ params }: Readonly<Props>) {
   // offices) — any other slug returns the project 404 (with 404 status)
   // rather than a 200 panel.
   if (!getLocationDetail(slug)) {
-    await scheduleNotFound(`/locations/${slug}`);
     notFound();
   }
   const [webOffer, priceRows] = await Promise.all([loadLocationWebOffer(slug), loadPublicWebPriceOptions()]);
