@@ -395,7 +395,7 @@ export default function GrowthAudit({ numbering = 1, seoPackages: cataloguePacka
                         if (apiError) setApiError("");
                       }}
                       onKeyDown={(e) => {
-                        if (e.key === "Enter") {
+                        if (e.key === "Enter" && !e.nativeEvent.isComposing) {
                           e.preventDefault();
                           runScan();
                         }

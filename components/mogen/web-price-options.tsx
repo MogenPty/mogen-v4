@@ -66,7 +66,7 @@ export default function WebPriceOptions({
   onEnquire?: OpenWebEnquiry;
 }>) {
   const inverse = tone === "inverse";
-  const sortedOptions = [...options].sort(
+  const sortedOptions = options.toSorted(
     (a, b) => priority[a.billingMode] - priority[b.billingMode],
   );
   const [selectedId, setSelectedId] = useState("");

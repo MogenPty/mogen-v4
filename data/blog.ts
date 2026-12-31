@@ -137,7 +137,7 @@ export function toArticleSummary(post: Post): ArticleSummary {
 
 /** Sort posts newest-first by `date`; ties broken deterministically by slug. */
 export function sortPostsByDateDesc(posts: Post[]): Post[] {
-  return [...posts].sort((a, b) => {
+  return posts.toSorted((a, b) => {
     if (a.date !== b.date) return a.date < b.date ? 1 : -1;
     return a.slug.localeCompare(b.slug);
   });

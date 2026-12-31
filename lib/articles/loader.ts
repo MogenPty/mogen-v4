@@ -381,7 +381,7 @@ export function loadArticles(options?: LoadArticlesOptions): ParsedArticle[] {
     return true;
   });
   // Predictable ordering: published date descending, slug tiebreak.
-  return [...visible].sort((a, b) => {
+  return visible.toSorted((a, b) => {
     if (a.meta.publishedAt !== b.meta.publishedAt) {
       return a.meta.publishedAt < b.meta.publishedAt ? 1 : -1;
     }
