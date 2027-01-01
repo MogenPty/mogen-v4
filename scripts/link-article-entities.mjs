@@ -55,7 +55,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import matter from "gray-matter";
-import { toSorted } from "@/lib/utils/array";
 
 const APPLY = process.argv.includes("--apply");
 const CHECK = process.argv.includes("--check");
@@ -262,6 +261,14 @@ function linkFirst(state, pattern, href) {
   state.body = spans.map((s) => s.text).join("");
   return null;
 }
+
+function toSorted(array, compareFn) {
+  if (typeof Array.prototype.toSorted === 'function') {
+    return array.toSorted(compareFn);
+  }
+  return [...array].sort(compareFn);
+}
+
 
 // --- Main -------------------------------------------------------------------
 
