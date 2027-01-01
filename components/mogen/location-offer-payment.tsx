@@ -1,7 +1,8 @@
-"use client";
+ "use client";
 
 import Link from "next/link";
 import { useState } from "react";
+import { toSorted } from "@/lib/utils/array";
 import type { PublicWebPriceChoice } from "./web-price-options";
 
 const modes = {
@@ -23,7 +24,7 @@ export default function LocationOfferPayment({
   options: PublicWebPriceChoice[];
   featured?: boolean;
 }>) {
-  const sorted = options.toSorted((a, b) => order.indexOf(a.billingMode) - order.indexOf(b.billingMode));
+  const sorted = toSorted(options, (a, b) => order.indexOf(a.billingMode) - order.indexOf(b.billingMode));
   const [id, setId] = useState(sorted[0]?.id ?? "");
   const selected = sorted.find(o => o.id === id) ?? sorted[0];
   const href = `/contact?service=web-development&package=${encodeURIComponent(packageId)}${selected ? `&priceOption=${encodeURIComponent(selected.id)}` : ""}`;

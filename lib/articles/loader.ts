@@ -14,6 +14,7 @@ import {
   DEFAULT_ARTICLE_AUTHOR,
   DEFAULT_ARTICLE_CATEGORY,
 } from "./types";
+import { toSorted } from "@/lib/utils/array";
 
 export {
   ARTICLE_IMAGE_PREFIX,
@@ -381,7 +382,7 @@ export function loadArticles(options?: LoadArticlesOptions): ParsedArticle[] {
     return true;
   });
   // Predictable ordering: published date descending, slug tiebreak.
-  return visible.toSorted((a, b) => {
+  return toSorted(visible, (a, b) => {
     if (a.meta.publishedAt !== b.meta.publishedAt) {
       return a.meta.publishedAt < b.meta.publishedAt ? 1 : -1;
     }

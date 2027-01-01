@@ -5,6 +5,7 @@ import {
   getPaginationSettings,
   type PaginationEnds,
 } from "@/lib/pagination/config";
+import { toSorted } from "@/lib/utils/array";
 
 export interface Post {
   slug: string;
@@ -137,7 +138,7 @@ export function toArticleSummary(post: Post): ArticleSummary {
 
 /** Sort posts newest-first by `date`; ties broken deterministically by slug. */
 export function sortPostsByDateDesc(posts: Post[]): Post[] {
-  return posts.toSorted((a, b) => {
+  return toSorted(posts, (a, b) => {
     if (a.date !== b.date) return a.date < b.date ? 1 : -1;
     return a.slug.localeCompare(b.slug);
   });

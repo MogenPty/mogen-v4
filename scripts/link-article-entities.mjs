@@ -55,6 +55,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import matter from "gray-matter";
+import { toSorted } from "@/lib/utils/array";
 
 const APPLY = process.argv.includes("--apply");
 const CHECK = process.argv.includes("--check");
@@ -329,7 +330,7 @@ for (const f of files) {
 
   // Phase 3: locations.
   if (runPhase("locations")) {
-    const ordered = LOCATIONS.toSorted((a, b) => b.name.length - a.name.length);
+    const ordered = toSorted(LOCATIONS, (a, b) => b.name.length - a.name.length);
     for (const loc of ordered) {
       if (state.body.includes(`/locations/${loc.slug}`)) continue;
       const hit = linkFirst(state, phrasePattern(loc.name), `/locations/${loc.slug}`);
@@ -339,7 +340,7 @@ for (const f of files) {
 
   // Phase 4: services.
   if (runPhase("services")) {
-    const ordered = SERVICES.toSorted((a, b) => b.name.length - a.name.length);
+    const ordered = toSorted(SERVICES, (a, b) => b.name.length - a.name.length);
     for (const svc of ordered) {
       if (state.body.includes(`/services/${svc.slug}`)) continue;
       const hit = linkFirst(state, phrasePattern(svc.name), `/services/${svc.slug}`);
