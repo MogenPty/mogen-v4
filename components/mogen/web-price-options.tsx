@@ -1,7 +1,8 @@
-"use client";
+ "use client";
 
 import Link from "next/link";
 import { useState } from "react";
+import { toSorted } from "@/lib/utils/array";
 import MogenSelect from "@/components/mogen/mogen-select";
 import type { Promotion } from "@/lib/catalogue/promotion-types";
 import type { BillingMode } from "@/lib/catalogue/commercial";
@@ -66,7 +67,8 @@ export default function WebPriceOptions({
   onEnquire?: OpenWebEnquiry;
 }>) {
   const inverse = tone === "inverse";
-  const sortedOptions = [...options].sort(
+  const sortedOptions = toSorted(
+    options,
     (a, b) => priority[a.billingMode] - priority[b.billingMode],
   );
   const [selectedId, setSelectedId] = useState("");

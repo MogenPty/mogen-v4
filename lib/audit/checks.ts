@@ -24,6 +24,7 @@ import type {
   Finding,
   FindingStatus,
 } from "./types";
+import { toSorted } from "@/lib/utils/array";
 
 export interface RobotsSnapshot {
   url: string;
@@ -695,7 +696,7 @@ export function runChecks(input: AnalysisInput): Finding[] {
     findings.push(finding("content-volume", "NOT_ASSESSED", "No pages analysed.", []));
   } else {
     const counts = pages.map((p) => normalizeText(p.visibleText).split(" ").filter(Boolean).length);
-    const median = [...counts].sort((a, b) => a - b)[Math.floor(counts.length / 2)];
+    const median = toSorted(counts, (a, b) => a - b)[Math.floor(counts.length / 2)];
     findings.push(
       finding("content-volume", median >= 300 ? "PASS" : median >= 100 ? "WARN" : "FAIL",
         `Median visible copy across analysed pages: ${median} words.`,

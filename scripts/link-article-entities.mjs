@@ -262,6 +262,14 @@ function linkFirst(state, pattern, href) {
   return null;
 }
 
+function toSorted(array, compareFn) {
+  if (typeof Array.prototype.toSorted === 'function') {
+    return array.toSorted(compareFn);
+  }
+  return [...array].sort(compareFn);
+}
+
+
 // --- Main -------------------------------------------------------------------
 
 const files = fs.readdirSync(articlesDir).filter((f) => f.endsWith(".mdx")).sort();
@@ -329,7 +337,7 @@ for (const f of files) {
 
   // Phase 3: locations.
   if (runPhase("locations")) {
-    const ordered = [...LOCATIONS].sort((a, b) => b.name.length - a.name.length);
+    const ordered = toSorted(LOCATIONS, (a, b) => b.name.length - a.name.length);
     for (const loc of ordered) {
       if (state.body.includes(`/locations/${loc.slug}`)) continue;
       const hit = linkFirst(state, phrasePattern(loc.name), `/locations/${loc.slug}`);
@@ -339,7 +347,7 @@ for (const f of files) {
 
   // Phase 4: services.
   if (runPhase("services")) {
-    const ordered = [...SERVICES].sort((a, b) => b.name.length - a.name.length);
+    const ordered = toSorted(SERVICES, (a, b) => b.name.length - a.name.length);
     for (const svc of ordered) {
       if (state.body.includes(`/services/${svc.slug}`)) continue;
       const hit = linkFirst(state, phrasePattern(svc.name), `/services/${svc.slug}`);
